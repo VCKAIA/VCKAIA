@@ -18,6 +18,7 @@ import {
   getDoc,
   getDocs,
   getFirestore,
+  limit,
   orderBy,
   query,
   runTransaction,
@@ -110,6 +111,17 @@ export async function getMemberProfile(userId: string): Promise<Profile | null> 
     if (attempt < 7) await new Promise((resolve) => window.setTimeout(resolve, 250));
   }
   return null;
+}
+
+export async function getMemberQuizStats(userId: string): Promise<LeaderboardEntry | null> {
+  const snapshot = await getDoc(doc(requireFirestore(), "quizLeaderboard", userId));
+  if (!snapshot.exists()) return null;
+  const data = snapshot.data();
+  return {
+    display_name: String(data.display_name ?? ""),
+    total_score: Number(data.total_score ?? 0),
+    attempts: Number(data.attempts ?? 0),
+  };
 }
 
 export async function ensureMemberProfile(user: User) {
@@ -217,18 +229,34 @@ export async function getPublicSiteData() {
     getDocs(query(collection(database, "competitions"), where("status", "==", "published"), orderBy("created_at", "desc"))),
     getDocs(query(collection(database, "contentItems"), where("status", "==", "published"), orderBy("created_at", "desc"))),
   ]);
-  const [board, results, questions] = await Promise.all([
-    callFunction<Record<string, never>, LeaderboardEntry[]>("getQuizLeaderboard", {}),
+  const [boardResult, resultsResult, questionsResult] = await Promise.allSettled([
+    getDocs(query(collection(database, "quizLeaderboard"), orderBy("total_score", "desc"), limit(10)))
+      .then((snapshot) => snapshot.docs.map((entry) => ({
+        display_name: String(entry.get("display_name") ?? ""),
+        total_score: Number(entry.get("total_score") ?? 0),
+        attempts: Number(entry.get("attempts") ?? 0),
+      }))),
     callFunction<Record<string, never>, PublicCompetitionResult[]>("getCompetitionResults", {}),
     callFunction<Record<string, never>, Question[]>("getQuickQuizQuestions", {}),
   ]);
+  const errors: string[] = [];
+  if (boardResult.status === "rejected") {
+    errors.push(`member leaderboard: ${boardResult.reason instanceof Error ? boardResult.reason.message : String(boardResult.reason)}`);
+  }
+  if (resultsResult.status === "rejected") {
+    errors.push(`competition standings: ${resultsResult.reason instanceof Error ? resultsResult.reason.message : String(resultsResult.reason)}`);
+  }
+  if (questionsResult.status === "rejected") {
+    errors.push(`quick quiz: ${questionsResult.reason instanceof Error ? questionsResult.reason.message : String(questionsResult.reason)}`);
+  }
   return {
     events: eventDocs.docs.slice(0, 4).map((snapshot) => ({ id: snapshot.id, ...snapshot.data() }) as EventItem),
     competitions: competitionDocs.docs.slice(0, 6).map((snapshot) => ({ id: snapshot.id, ...snapshot.data() }) as Competition),
     content: contentDocs.docs.slice(0, 6).map((snapshot) => ({ id: snapshot.id, ...snapshot.data() }) as PublicContent),
-    leaderboard: board,
-    competitionResults: results,
-    questions,
+    leaderboard: boardResult.status === "fulfilled" ? boardResult.value : [],
+    competitionResults: resultsResult.status === "fulfilled" ? resultsResult.value : [],
+    questions: questionsResult.status === "fulfilled" ? questionsResult.value : [],
+    errors,
   };
 }
 

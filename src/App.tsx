@@ -7,7 +7,7 @@ import {
 import {
   addRecord, askVckaiaAssistant, assignMemberRole,
   createMemberSubmission, createTeamRegistration, getAdminDashboardData,
-  completeGoogleRedirect, ensureMemberProfile, getGuestQuizScore, getMemberProfile, getPublicSiteData,
+  completeGoogleRedirect, ensureMemberProfile, getGuestQuizScore, getMemberProfile, getMemberQuizStats, getPublicSiteData,
   isFirebaseConfigured, recordCompetitionResult, registerWithEmail,
   reviewMemberSubmission, saveQuizAttempt, signInWithEmail, signInWithGoogle as firebaseSignInWithGoogle,
   signOutMember, updateRecord, watchAuth, type AdminContentItem, type Competition,
@@ -26,8 +26,8 @@ type Question = { id: string; question: string; options: string[]; sequence: num
 const quizQuestions: Question[] = [];
 
 const navItems = [
-  ["Events", "#events"], ["Competitions", "#competitions"], ["Quick quiz", "#quiz"],
-  ["Showcase", "#showcase"], ["About", "#about"],
+  ["Events", "events"], ["Competitions", "competitions"], ["Quick quiz", "quiz"],
+  ["Showcase", "showcase"], ["About", "about"], ["AI desk", "ai-desk"],
 ];
 
 function formatDate(value: string) {
@@ -47,6 +47,9 @@ function App() {
   const [competitions, setCompetitions] = useState<Competition[]>([]);
   const [content, setContent] = useState<PublicContent[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [memberStats, setMemberStats] = useState<LeaderboardEntry | null>(null);
+  const [memberStatsLoading, setMemberStatsLoading] = useState(false);
+  const [memberStatsError, setMemberStatsError] = useState<string | null>(null);
   const [competitionResults, setCompetitionResults] = useState<PublicCompetitionResult[]>([]);
   const [questions, setQuestions] = useState<Question[]>(quizQuestions);
   const [dataLoading, setDataLoading] = useState(isFirebaseConfigured);
@@ -61,10 +64,20 @@ function App() {
     ? import.meta.env.BASE_URL
     : `${import.meta.env.BASE_URL}/`;
   const adminPath = `${basePath}admin`;
-  const isAdminPath = window.location.pathname === adminPath || window.location.hash === "#admin";
+  const normalizedPath = window.location.pathname.replace(/\/+$/, "") || "/";
+  const normalizedBasePath = basePath.replace(/\/+$/, "");
+  const currentPath = normalizedPath.slice(normalizedBasePath.length).replace(/^\/+/, "");
+  const pageSlugs = navItems.map(([, slug]) => slug);
+  const currentPage = currentPath === "profile" ? "profile" : pageSlugs.includes(currentPath) ? currentPath : "home";
+  const pagePath = (slug: string) => slug === "home" ? basePath : `${basePath}${slug}`;
+  const profilePath = pagePath("profile");
+  const isAdminPath = normalizedPath === adminPath || window.location.hash === "#admin";
   const canManage = Boolean(profile && ["owner", "admin", "editor"].includes(profile.role));
   const canManageUsers = profile?.role === "owner";
   const canManageCompetitions = Boolean(profile && ["owner", "admin"].includes(profile.role));
+  const memberRank = memberStats
+    ? leaderboard.findIndex((entry) => entry.display_name === memberStats.display_name && entry.total_score === memberStats.total_score) + 1
+    : 0;
 
   useEffect(() => {
     if (!accountMenuOpen) return;
@@ -100,6 +113,7 @@ function App() {
       setLeaderboard(data.leaderboard);
       setCompetitionResults(data.competitionResults);
       setQuestions(data.questions);
+      if (data.errors.length) notify(`Some VCKAIA features are unavailable: ${data.errors.join("; ")}`, "error");
     } catch (error) {
       notify(`VCKAIA content could not be loaded: ${error instanceof Error ? error.message : "Unknown Firebase error"}`, "error");
     } finally {
@@ -146,6 +160,30 @@ function App() {
   }, [notify]);
 
   useEffect(() => { void loadPublicData(); }, [loadPublicData]);
+
+  useEffect(() => {
+    if (!profile || !isFirebaseConfigured) {
+      setMemberStats(null);
+      setMemberStatsLoading(false);
+      setMemberStatsError(null);
+      return;
+    }
+    let active = true;
+    setMemberStatsLoading(true);
+    setMemberStatsError(null);
+    void getMemberQuizStats(profile.id).then((stats) => {
+      if (active) setMemberStats(stats);
+    }).catch((error: unknown) => {
+      if (active) {
+        const message = error instanceof Error ? error.message : "Unknown Firebase error";
+        setMemberStatsError(message);
+        notify(`Your quiz stats could not be loaded: ${message}`, "error");
+      }
+    }).finally(() => {
+      if (active) setMemberStatsLoading(false);
+    });
+    return () => { active = false; };
+  }, [profile, notify]);
 
   const answerQuestion = () => {
     if (quizChoice === null) return;
@@ -209,15 +247,14 @@ function App() {
   return (
     <div className="site-shell">
       <header className="topbar">
-        <a className="brand" href="#" aria-label="VCKAIA home">
+        <a className="brand" href={pagePath("home")} aria-label="VCKAIA home">
           <span className="brand-mark"><Command size={19} strokeWidth={2.2} /></span>
           <span className="brand-word">VCK<span>AI</span>A</span>
           <span className="brand-divider" />
           <span className="brand-sub">VIDYARTHA COLLEGE<br />AI ASSOCIATION</span>
         </a>
         <nav className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation">
-          {navItems.map(([label, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
-          <a className="nav-ai" href="#assistant" onClick={(event) => { event.preventDefault(); setMenuOpen(false); setModal("assistant"); }}><Sparkles size={14} /> AI desk</a>
+          {navItems.map(([label, slug]) => <a className={currentPage === slug ? "active" : ""} key={slug} href={pagePath(slug)} onClick={() => setMenuOpen(false)}>{slug === "ai-desk" && <Sparkles size={14} />}{label}</a>)}
         </nav>
         <div className="top-actions">
           {profile ? (
@@ -233,31 +270,35 @@ function App() {
               </button>
               {accountMenuOpen && <div className="account-menu-options" id="account-menu-options">
                 <div className="account-menu-name">{profile.display_name}</div>
-                {canManage && <a href={adminPath} onClick={() => setAccountMenuOpen(false)}>Admin dashboard <ArrowUpRight size={14} /></a>}
+                <a href={profilePath} onClick={() => setAccountMenuOpen(false)}>My profile <ArrowUpRight size={14} /></a>
+                <a href={adminPath} onClick={() => setAccountMenuOpen(false)}>{canManage ? "Admin dashboard" : "Admin portal"} <ArrowUpRight size={14} /></a>
                 <button type="button" onClick={() => { setAccountMenuOpen(false); void handleSignOut(notify, setProfile); }}>Sign out</button>
               </div>}
             </div>
           ) : (
-            <button className="button button-outline button-small" onClick={() => setModal("auth")} disabled={authLoading}>Member login <ArrowUpRight size={14} /></button>
+            <>
+              <a className="admin-top-link" href={adminPath}>Admin</a>
+              <button className="button button-outline button-small" onClick={() => setModal("auth")} disabled={authLoading}>Member login <ArrowUpRight size={14} /></button>
+            </>
           )}
           <button className="mobile-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
       </header>
 
       {!isFirebaseConfigured && (
-        <div className="setup-notice"><span><span className="pulse-dot" /> PREVIEW MODE</span> Live data, accounts, registrations, submissions and scores need Firebase setup. <a href="#setup">Setup guide <ArrowUpRight size={13} /></a></div>
+        <div className="setup-notice"><span><span className="pulse-dot" /> PREVIEW MODE</span> Live data, accounts, registrations, submissions and scores need Firebase setup. <a href={`${pagePath("about")}#setup`}>Setup guide <ArrowUpRight size={13} /></a></div>
       )}
 
       <main>
-        <section className="hero">
+        {currentPage === "home" && <section className="hero">
           <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
           <div className="hero-copy">
             <div className="eyebrow"><span className="live-dot" /> VIDYARTHA COLLEGE · EST. FOR THE CURIOUS</div>
             <h1>Make intelligence<br />a <span className="headline-accent">team sport.</span></h1>
             <p className="hero-intro">We’re the student community exploring what AI can do—and what <em>we</em> can do with it. Learn a little. Build something real. Bring your school to the challenge.</p>
             <div className="hero-actions">
-              <a className="button button-lime" href="#competitions">Explore competitions <ArrowRight size={16} /></a>
-              <a className="text-link" href="#about">Meet the association <ArrowDown size={15} /></a>
+              <a className="button button-lime" href={pagePath("competitions")}>Explore competitions <ArrowRight size={16} /></a>
+              <a className="text-link" href={pagePath("about")}>Meet the association <ArrowDown size={15} /></a>
             </div>
             <div className="hero-proof"><span className="proof-icon"><GraduationCap size={17} /></span><span>Open to curious minds.<br /><strong>Built by students, for students.</strong></span></div>
           </div>
@@ -275,13 +316,35 @@ function App() {
             <div className="hero-sticker"><span className="sticker-star">✳</span><span>LEARN<br />BUILD<br />COMPETE</span></div>
           </div>
           <div className="hero-index"><span>01</span><span className="index-line" /><span>THE ASSOCIATION</span></div>
-        </section>
+        </section>}
 
-        <div className="ticker" aria-label="Association motto">
+        {currentPage === "home" && <div className="ticker" aria-label="Association motto">
           <div className="ticker-track">{Array.from({ length: 4 }, (_, i) => <span key={i}>THINK CURIOUSLY <b>✳</b> BUILD TOGETHER <b>✳</b> COMPETE KINDLY <b>✳</b> QUESTION EVERYTHING <b>✳</b></span>)}</div>
-        </div>
+        </div>}
 
-        <section className="section events-section" id="events">
+        {currentPage === "home" && <section className="section home-categories" aria-labelledby="category-heading">
+          <div className="section-heading"><div><div className="eyebrow">YOUR ASSOCIATION, YOUR WAY</div><h2 id="category-heading">Find your <span>next thing.</span></h2></div></div>
+          <div className="category-grid">
+            {navItems.map(([label, slug], index) => {
+              const details: Record<string, [string, string]> = {
+                events: ["Workshops, meetups, and what’s coming up.", `${events.length.toString().padStart(2, "0")} upcoming`],
+                competitions: ["Bring a team. Represent your school.", `${competitions.length.toString().padStart(2, "0")} challenges`],
+                quiz: ["Try a quick AI and tech knowledge check.", "Play a quick round"],
+                showcase: ["Student projects, ideas, and weekly AI news.", "Ideas from members"],
+                about: ["Meet the people and purpose behind VCKAIA.", "Learn about the association"],
+                "ai-desk": ["Get help with VCKAIA, learning AI, and project ideas.", "Ask the VCKAIA desk"],
+              };
+              return <a className="category-card" href={pagePath(slug)} key={slug}>
+                <span className="category-number">{String(index + 1).padStart(2, "0")}</span>
+                <span className="category-label">{label}</span>
+                <span className="category-description">{details[slug][0]}</span>
+                <span className="category-action">{details[slug][1]} <ArrowUpRight size={14} /></span>
+              </a>;
+            })}
+          </div>
+        </section>}
+
+        {currentPage === "events" && <section className="section events-section" id="events">
           <SectionHeading index="01 / WHAT’S HAPPENING" title={<>Good things are<br /><span>on the calendar.</span></>} action="All events" href="#events" />
           {events.length ? (
             <div className="event-grid">{events.map((event, index) => <article className={`event-card event-card-${index % 3}`} key={event.id}>
@@ -291,9 +354,9 @@ function App() {
               <div className="event-meta"><span>{formatDate(event.starts_at)}</span><span>{event.location}</span></div>
             </article>)}</div>
           ) : <EmptyState loading={dataLoading} icon={<Sparkles />} title="The next chapter is being planned." text="Workshops, meetups and hands-on sessions will show up here as soon as they're announced." />}
-        </section>
+        </section>}
 
-        <section className="section competition-section" id="competitions">
+        {currentPage === "competitions" && <section className="section competition-section" id="competitions">
           <div className="competition-intro">
             <div className="eyebrow"><span className="live-dot" /> OPEN INVITATION</div>
             <h2>Bring your<br /><span>whole school.</span></h2>
@@ -311,9 +374,9 @@ function App() {
             <div className="season-note"><Trophy size={17} /><span>More than one competition. One season-long<br />race for the top of the standings.</span><span className="note-arrow">↗</span></div>
             <PublicCompetitionScoreboard results={competitionResults} loading={dataLoading} />
           </div>
-        </section>
+        </section>}
 
-        <section className="section quiz-section" id="quiz">
+        {currentPage === "quiz" && <section className="section quiz-section" id="quiz">
           <div className="section-heading quiz-heading">
             <div><div className="eyebrow">02 / THINK ON YOUR FEET</div><h2>A little <span>brain fuel.</span></h2><p>Three questions. No pressure. Just a quick spark of AI know-how.</p></div>
             <div className="quiz-badge"><Zap size={16} /> QUICK QUIZ / 03</div>
@@ -334,41 +397,71 @@ function App() {
               <div className="leaderboard-foot">MEMBER SCORES · UPDATED LIVE</div>
             </aside>
           </div>
-        </section>
+        </section>}
 
-        <section className="feature-band">
-          <div className="feature-index">WHAT ELSE?</div>
-          <div className="feature-cards">
-            <a className="feature-card" href="#showcase"><span className="feature-icon"><Cpu size={20} /></span><span className="feature-title">Made by members</span><span className="feature-description">Small experiments, big ideas. This is where student projects get their moment.</span><span className="feature-arrow"><ArrowUpRight size={16} /></span></a>
-            <a className="feature-card" href="#showcase"><span className="feature-icon"><Sparkles size={20} /></span><span className="feature-title">AI, minus the noise</span><span className="feature-description">One thoughtful AI and tech story a week. Curated for curious minds.</span><span className="feature-arrow"><ArrowUpRight size={16} /></span></a>
-            <button className="feature-card" onClick={() => setModal("assistant")}><span className="feature-icon"><Bot size={20} /></span><span className="feature-title">Ask the AI desk</span><span className="feature-description">Questions about VCKAIA, learning AI, or what to make next? Start here.</span><span className="feature-arrow"><ArrowUpRight size={16} /></span></button>
-          </div>
-        </section>
-
-        <section className="section showcase-section" id="showcase">
+        {currentPage === "showcase" && <section className="section showcase-section" id="showcase">
           <SectionHeading index="03 / IDEAS IN THE WILD" title={<>Curiosity, <span>on display.</span></>} action="Submit an idea" href="#submit" onAction={(event) => { event.preventDefault(); setModal("submit"); }} />
           <div className="showcase-columns">
             <div className="showcase-column"><div className="column-heading"><span>BUILT BY MEMBERS</span><span>PROJECTS / {content.filter((x) => x.type === "project").length.toString().padStart(2, "0")}</span></div>
-              {content.filter((x) => x.type === "project").length ? content.filter((x) => x.type === "project").map((item) => <article className="showcase-item" key={item.id}>{item.image_url && <img className="content-cover" src={item.image_url} alt={`${item.title} cover`} loading="lazy" />}<div className="showcase-date">{formatDate(item.created_at)}</div><h3>{item.title}</h3><p>{item.summary}</p><a href="#about" className="read-more">READ MORE <ArrowUpRight size={14} /></a></article>) : <EmptyState loading={dataLoading} icon={<Cpu />} title="The project wall is waiting." text="Members can submit a project for the team to review and publish." />}
+              {content.filter((x) => x.type === "project").length ? content.filter((x) => x.type === "project").map((item) => <article className="showcase-item" key={item.id}>{item.image_url && <img className="content-cover" src={item.image_url} alt={`${item.title} cover`} loading="lazy" />}<div className="showcase-date">{formatDate(item.created_at)}</div><h3>{item.title}</h3><p>{item.summary}</p><span className="read-more">VCKAIA MEMBER PROJECT</span></article>) : <EmptyState loading={dataLoading} icon={<Cpu />} title="The project wall is waiting." text="Members can submit a project for the team to review and publish." />}
             </div>
             <div className="showcase-column news-column"><div className="column-heading"><span>THE WEEKLY SIGNAL</span><span>AI & TECH / {content.filter((x) => x.type === "news").length.toString().padStart(2, "0")}</span></div>
-              {content.filter((x) => x.type === "news").length ? content.filter((x) => x.type === "news").map((item) => <article className="showcase-item news-item" key={item.id}>{item.image_url && <img className="content-cover" src={item.image_url} alt={`${item.title} cover`} loading="lazy" />}<div className="showcase-date">{formatDate(item.created_at)} <span className="news-label">VCKAIA NOTE</span></div><h3>{item.title}</h3><p>{item.summary}</p><a href="#about" className="read-more">READ MORE <ArrowUpRight size={14} /></a></article>) : <EmptyState loading={dataLoading} icon={<Sparkles />} title="A signal worth sharing." text="Look out for a fresh AI and tech read from the association each week." />}
+              {content.filter((x) => x.type === "news").length ? content.filter((x) => x.type === "news").map((item) => <article className="showcase-item news-item" key={item.id}>{item.image_url && <img className="content-cover" src={item.image_url} alt={`${item.title} cover`} loading="lazy" />}<div className="showcase-date">{formatDate(item.created_at)} <span className="news-label">VCKAIA NOTE</span></div><h3>{item.title}</h3><p>{item.summary}</p><span className="read-more">VCKAIA WEEKLY SIGNAL</span></article>) : <EmptyState loading={dataLoading} icon={<Sparkles />} title="A signal worth sharing." text="Look out for a fresh AI and tech read from the association each week." />}
             </div>
           </div>
           <div className="submit-callout"><span className="callout-spark">✳</span><p>Have an idea or a story worth sharing?<br /><strong>Members can pitch it to the association.</strong></p><button className="button button-outline button-small" onClick={() => setModal("submit")}>Send a submission <ArrowRight size={14} /></button></div>
-        </section>
+        </section>}
 
-        <section className="about-section" id="about">
+        {currentPage === "about" && <section className="about-section" id="about">
           <div className="about-top"><div className="eyebrow"><span className="live-dot" /> VIDYARTHA COLLEGE · STUDENT ASSOCIATION</div><span className="about-issue">ABOUT / 04</span></div>
-          <div className="about-grid"><h2>Not here to<br />watch the future.<br /><span>Here to make it.</span></h2><div className="about-copy"><p>VCKAIA is the Vidyartha College Artificial Intelligence Association: a student-led space to ask better questions, understand emerging technology, and turn ideas into things you can share.</p><p>No gatekeeping. No need to be an expert. Just bring your curiosity—and maybe a teammate.</p><a className="about-link" href="#events">Find us at the next event <ArrowUpRight size={15} /></a></div></div>
+          <div className="about-grid"><h2>Not here to<br />watch the future.<br /><span>Here to make it.</span></h2><div className="about-copy"><p>VCKAIA is the Vidyartha College Artificial Intelligence Association: a student-led space to ask better questions, understand emerging technology, and turn ideas into things you can share.</p><p>No gatekeeping. No need to be an expert. Just bring your curiosity—and maybe a teammate.</p><a className="about-link" href={pagePath("events")}>Find us at the next event <ArrowUpRight size={15} /></a></div></div>
           <div className="about-values"><div><span>01</span><strong>LEARN OUT LOUD</strong><p>We share what we discover.</p></div><div><span>02</span><strong>BUILD WITH INTENT</strong><p>Good ideas deserve a real try.</p></div><div><span>03</span><strong>WIN TOGETHER</strong><p>Every school has a seat at the table.</p></div><div><span>04</span><strong>STAY HUMAN</strong><p>Technology is only part of the story.</p></div></div>
-        </section>
+        </section>}
 
-        <section className="setup-section" id="setup">
+        {currentPage === "about" && <section className="setup-section" id="setup">
           <span className="setup-mark"><Shield size={18} /></span><div><span className="eyebrow">FOR THE SITE TEAM</span><h2>Ready when you are.</h2><p>Connect Firebase to enable secure member sign-in, live event publishing, inter-school registration, submissions and scoreboards. Secrets stay server-side.</p></div><a href="https://github.com/VCKAIA/VCKAIA#readme" className="text-link">Setup notes <ArrowUpRight size={14} /></a>
-        </section>
+        </section>}
 
-        <footer className="footer"><a className="brand footer-brand" href="#"><span className="brand-mark"><Command size={17} /></span><span className="brand-word">VCK<span>AI</span>A</span></a><span>MADE WITH QUESTIONS AT VIDYARTHA COLLEGE.</span><span>© {new Date().getFullYear()} VCKAIA</span></footer>
+        {currentPage === "ai-desk" && <section className="section page-content ai-page">
+          <div className="page-kicker"><Bot size={18} /> VCKAIA / AI DESK</div>
+          <h1>A helpful place<br />to <span>start.</span></h1>
+          <p>Ask about VCKAIA, learning AI and technology, or what to build next. The desk is designed for curious students—not as an unrestricted general chatbot.</p>
+          {!profile && <div className="profile-notice">Sign in as a member to chat with the VCKAIA AI desk.</div>}
+          {!isFirebaseConfigured && <div className="profile-notice">The AI assistant needs the server-side Firebase function and Gemini key configured.</div>}
+          <button className="button button-lime" onClick={() => profile ? setModal("assistant") : setModal("auth")}>{profile ? "Open the AI desk" : "Member sign in"} <ArrowRight size={16} /></button>
+        </section>}
+
+        {currentPage === "profile" && <section className="section page-content profile-page">
+          <div className="page-kicker"><CircleUserRound size={18} /> MEMBER / PROFILE</div>
+          <h1>Your place in<br /><span>the community.</span></h1>
+          {!profile ? <div className="profile-panel">
+            <h2>{authLoading ? "Loading your member profile…" : isFirebaseConfigured ? "Sign in to see your stats." : "Member stats are not connected yet."}</h2>
+            <p>{isFirebaseConfigured ? "Your quiz scores and member profile will appear here after you sign in." : "Connect Firebase to enable member accounts and load live quiz stats."}</p>
+            {isFirebaseConfigured && !authLoading && <button className="button button-lime" onClick={() => setModal("auth")}>Member sign in <ArrowRight size={16} /></button>}
+          </div> : <div className="profile-grid">
+            <section className="profile-panel">
+              <div className="eyebrow">MEMBER ACCOUNT</div><h2>{profile.display_name}</h2><p>VCKAIA {profile.role} · Your member account is active.</p>
+              <a className="text-link" href={pagePath("quiz")}>Play a quick quiz <ArrowUpRight size={14} /></a>
+            </section>
+            <section className="profile-panel">
+              <div className="eyebrow">QUIZ STATS</div>
+              <div className="profile-stats">
+                <div><strong>{memberStatsLoading ? "…" : memberStats?.total_score ?? 0}</strong><span>TOTAL POINTS</span></div>
+                <div><strong>{memberStatsLoading ? "…" : memberStats?.attempts ?? 0}</strong><span>QUIZZES PLAYED</span></div>
+                <div><strong>{memberStatsLoading ? "…" : memberRank ? `#${memberRank}` : memberStats && leaderboard.length ? ">10" : "—"}</strong><span>TOP 10 RANK</span></div>
+              </div>
+              {!isFirebaseConfigured && <p className="profile-notice">Connect Firebase to load your live quiz stats.</p>}
+              {memberStatsError && <p className="profile-notice">Your quiz stats are unavailable: {memberStatsError}</p>}
+              {isFirebaseConfigured && !memberStats && !memberStatsLoading && !memberStatsError && <p className="profile-notice">No saved quiz scores yet—play a round to get on the board.</p>}
+            </section>
+            <section className="profile-panel panel-full">
+              <div className="leaderboard-title"><div><Trophy size={17} /><span>MEMBER LEADERBOARD</span></div><a className="text-link" href={pagePath("quiz")}>Play a quiz <ArrowUpRight size={14} /></a></div>
+              {leaderboard.length ? <ol className="leaderboard-list">{leaderboard.slice(0, 10).map((entry, index) => <li className={entry.display_name === profile.display_name && entry.total_score === memberStats?.total_score ? "leaderboard-self" : ""} key={`${entry.display_name}-${index}`}><span className={`rank rank-${index + 1}`}>{String(index + 1).padStart(2, "0")}</span><span className="leader-name">{entry.display_name}</span><span className="leader-points">{entry.total_score} <small>PTS</small></span></li>)}</ol> : <p className="profile-notice">Leaderboard scores appear after the quiz service is deployed and members play.</p>}
+            </section>
+          </div>}
+        </section>}
+
+        <footer className="footer"><a className="brand footer-brand" href={pagePath("home")}><span className="brand-mark"><Command size={17} /></span><span className="brand-word">VCK<span>AI</span>A</span></a><span>MADE WITH QUESTIONS AT VIDYARTHA COLLEGE.</span><a className="footer-admin-link" href={adminPath}>Admin portal</a><span>© {new Date().getFullYear()} VCKAIA</span></footer>
       </main>
 
       {modal === "auth" && <AuthModal onClose={() => setModal(null)} notify={notify} />}

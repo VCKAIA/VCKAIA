@@ -12,6 +12,10 @@ npm run dev
 
 The public site displays a setup notice until Firebase is configured. No forms report a successful write while their backend is unavailable.
 
+## Pages and hosting
+
+The site has dedicated Home, Events, Competitions, Quick Quiz, Showcase, About, AI Desk, Profile, and Admin routes. GitHub Pages serves them under `/VCKAIA/` and publishes an SPA fallback; Vercel serves the same routes from `/` using `vercel.json`. Vercel Analytics measures site visits and page views; it does not provide member quiz scores or profile statistics.
+
 ## Configure Firebase
 
 Use Node.js 22 for deploying Cloud Functions.
@@ -29,7 +33,7 @@ Use Node.js 22 for deploying Cloud Functions.
    ```
 
 4. Create an account through the public site. Wait for its `profiles/{uid}` document to appear in Firestore, confirm the UID and email in Authentication, then use the Firebase Console or a trusted Admin SDK environment to change that profile's `role` to `owner`. This is a one-time bootstrap; never expose owner provisioning as a public endpoint. Owners can grant `editor`, `admin`, and `owner` roles from `/VCKAIA/admin`.
-5. GitHub Pages deploys automatically from `main` using `.github/workflows/pages.yml`. The Firebase web config is provided through the repository's Actions variables. The public URL is `https://vckaia.github.io/VCKAIA/`. The workflow publishes a `404.html` fallback for the `/VCKAIA/admin` route. Google sign-in falls back to a same-tab redirect when a browser blocks popups.
+5. GitHub Pages deploys automatically from `main` using `.github/workflows/pages.yml`. The Firebase web config is provided through the repository's Actions variables. The public URL is `https://vckaia.github.io/VCKAIA/`. The workflow publishes a `404.html` fallback for direct category routes. For Vercel, add `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, and `VITE_FIREBASE_APP_ID` to the project's **Settings → Environment Variables** for Production, then redeploy; the values are in your local `.env.local`. Add the Vercel production domain (for example, `vckaia.vercel.app`) to **Firebase Console → Authentication → Settings → Authorized domains** before using Google sign-in there. Vercel uses `vercel.json` to serve the SPA on direct route requests. Google sign-in falls back to a same-tab redirect when a browser blocks popups.
 
 Firebase Hosting is also configured for `https://vckaia.web.app` and remains an optional free static-hosting alternative. Hosting and Firestore are deployed. Member authentication and regular member-profile creation use Firebase Auth and Firestore directly; quiz scoring, leaderboards, admin moderation/role management, competition results, and the AI desk require Cloud Functions, which could not be deployed until the Firebase project is upgraded to Blaze.
 
