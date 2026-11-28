@@ -317,6 +317,10 @@ h1, h2, h3, p { margin-top: 0; }
 .profile-stats strong { color: var(--blue); font: 20px var(--mono); }
 .profile-stats span { margin-top: 8px; color: var(--muted); font: 6px var(--mono); letter-spacing: .06em; }
 .profile-notice { margin-top: 14px; padding: 12px; border: 1px solid rgba(0,185,255,.16); border-radius: 4px; color: #aebccd; background: rgba(0,185,255,.04); font-size: 9px; line-height: 1.7; }
+.quiz-practice-notice { margin: 0 0 14px; }
+.admin-bootstrap-help { max-width: 620px; text-align: left; }
+.admin-bootstrap-help strong { color: #eef4fa; }
+.admin-bootstrap-help code { color: var(--cyan); font-family: var(--mono); }
 .leaderboard-self { background: rgba(0,185,255,.055); }
 .leaderboard-self .leader-name { color: var(--cyan); }
 .ai-page { max-width: 1000px; }

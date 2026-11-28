@@ -21,9 +21,31 @@ import { isCloudinaryConfigured, uploadImage } from "./lib/cloudinary";
 type Modal = "auth" | "team" | "submit" | "assistant" | null;
 type Toast = { message: string; tone: "success" | "error" };
 type AdminTab = "overview" | "events" | "competitions" | "registrations" | "quizzes" | "submissions" | "content" | "members";
-type Question = { id: string; question: string; options: string[]; sequence: number };
+type Question = { id: string; question: string; options: string[]; sequence: number; correctChoice?: number };
 
-const quizQuestions: Question[] = [];
+const practiceQuestions: Question[] = [
+  {
+    id: "practice-ai-01",
+    question: "What does training data help a machine-learning model do?",
+    options: ["Learn patterns", "Charge its battery", "Connect to Wi-Fi"],
+    sequence: 1,
+    correctChoice: 0,
+  },
+  {
+    id: "practice-ai-02",
+    question: "What is an AI hallucination?",
+    options: ["A computer screen glitch", "A confident answer that is false", "A slow internet connection"],
+    sequence: 2,
+    correctChoice: 1,
+  },
+  {
+    id: "practice-ai-03",
+    question: "Which is safest when trying a new AI tool?",
+    options: ["Share your password", "Upload private student records", "Use a made-up example instead of personal data"],
+    sequence: 3,
+    correctChoice: 2,
+  },
+];
 
 const navItems = [
   ["Events", "events"], ["Competitions", "competitions"], ["Quick quiz", "quiz"],
@@ -51,7 +73,8 @@ function App() {
   const [memberStatsLoading, setMemberStatsLoading] = useState(false);
   const [memberStatsError, setMemberStatsError] = useState<string | null>(null);
   const [competitionResults, setCompetitionResults] = useState<PublicCompetitionResult[]>([]);
-  const [questions, setQuestions] = useState<Question[]>(quizQuestions);
+  const [questions, setQuestions] = useState<Question[]>(practiceQuestions);
+  const [isPracticeQuiz, setIsPracticeQuiz] = useState(true);
   const [dataLoading, setDataLoading] = useState(isFirebaseConfigured);
   const [quizIndex, setQuizIndex] = useState(0);
   const [quizChoice, setQuizChoice] = useState<number | null>(null);
@@ -112,9 +135,20 @@ function App() {
       setContent(data.content);
       setLeaderboard(data.leaderboard);
       setCompetitionResults(data.competitionResults);
-      setQuestions(data.questions);
-      if (data.errors.length) notify(`Some VCKAIA features are unavailable: ${data.errors.join("; ")}`, "error");
+      setQuestions(data.questions.length ? data.questions : practiceQuestions);
+      setIsPracticeQuiz(data.questions.length === 0);
+      if (data.errors.length) {
+        const quizUnavailable = data.errors.some((error) => error.startsWith("quick quiz:"));
+        const competitionUnavailable = data.errors.some((error) => error.startsWith("competition standings:"));
+        const unavailable = [
+          quizUnavailable ? "Quick Quiz is in practice mode; scores are not saved until its service is deployed" : "",
+          competitionUnavailable ? "competition standings are unavailable" : "",
+        ].filter(Boolean);
+        if (unavailable.length) notify(`${unavailable.join("; ")}.`, "error");
+      }
     } catch (error) {
+      setQuestions(practiceQuestions);
+      setIsPracticeQuiz(true);
       notify(`VCKAIA content could not be loaded: ${error instanceof Error ? error.message : "Unknown Firebase error"}`, "error");
     } finally {
       setDataLoading(false);
@@ -191,7 +225,11 @@ function App() {
     setQuizAnswers(answers);
     if (quizIndex === questions.length - 1) {
       setQuizDone(true);
-      if (isFirebaseConfigured) {
+      if (isPracticeQuiz) {
+        const score = questions.reduce((total, question, index) => total + (question.correctChoice === answers[index] ? 1 : 0), 0);
+        setQuizScore(score);
+        notify("Practice round complete. This score is not added to the leaderboard.");
+      } else if (isFirebaseConfigured) {
         setQuizSaving(true);
         const request = profile
           ? saveQuizAttempt(questions.map((question) => question.id), answers)
@@ -378,9 +416,10 @@ function App() {
 
         {currentPage === "quiz" && <section className="section quiz-section" id="quiz">
           <div className="section-heading quiz-heading">
-            <div><div className="eyebrow">02 / THINK ON YOUR FEET</div><h2>A little <span>brain fuel.</span></h2><p>Three questions. No pressure. Just a quick spark of AI know-how.</p></div>
-            <div className="quiz-badge"><Zap size={16} /> QUICK QUIZ / 03</div>
+            <div><div className="eyebrow">02 / THINK ON YOUR FEET</div><h2>A little <span>brain fuel.</span></h2><p>{questions.length} questions. No pressure. Just a quick spark of AI know-how.</p></div>
+            <div className="quiz-badge"><Zap size={16} /> QUICK QUIZ / {String(questions.length).padStart(2, "0")}</div>
           </div>
+          {isPracticeQuiz && <div className="profile-notice quiz-practice-notice">Practice round: try the quiz now. Practice scores are not saved to the member leaderboard.</div>}
           <div className="quiz-layout">
             <div className="quiz-card">
               {questions.length === 0 ? <EmptyState loading={dataLoading} icon={<Zap />} title="A new quick quiz is on the way." text="The association team is preparing the next questions." /> : !quizDone ? <>
@@ -388,7 +427,7 @@ function App() {
                   <h3>{questions[quizIndex].question}</h3>
                   <div className="quiz-options">{questions[quizIndex].options.map((option, i) => <button key={option} className={`quiz-option ${quizChoice === i ? "selected" : ""}`} onClick={() => setQuizChoice(i)}><span className="option-letter">{String.fromCharCode(65 + i)}</span>{option}<span className="option-check">{quizChoice === i && <Check size={16} />}</span></button>)}</div>
                   <button className="button button-lime quiz-next" disabled={quizChoice === null || quizSaving} onClick={answerQuestion}>{quizIndex === questions.length - 1 ? "See my score" : "Lock it in"} <ArrowRight size={16} /></button>
-                </> : <div className="quiz-result"><div className="result-mark">{quizScore === null ? "—" : `${quizScore}/${questions.length}`}</div><div><div className="eyebrow">THAT’S A WRAP</div><h3>{quizScore === null ? "Answers checked." : quizScore === questions.length ? "Brilliantly done." : quizScore > 0 ? "Good thinking." : "Curiosity counts."}</h3><p>{quizSaving ? "Checking your answers…" : quizScore === null ? "Your score could not be checked. Try again once the quiz service is available." : profile ? "Your score is on the member leaderboard." : "Nice try! Sign in as a member to save your score to the leaderboard."}</p>{!profile && quizScore !== null && <button className="text-link" onClick={() => setModal("auth")}>Member sign in <ArrowUpRight size={14} /></button>}</div><button className="button button-outline button-small" onClick={resetQuiz}>Try again</button></div>}
+                </> : <div className="quiz-result"><div className="result-mark">{quizScore === null ? "—" : `${quizScore}/${questions.length}`}</div><div><div className="eyebrow">THAT’S A WRAP</div><h3>{quizScore === null ? "Answers checked." : quizScore === questions.length ? "Brilliantly done." : quizScore > 0 ? "Good thinking." : "Curiosity counts."}</h3><p>{quizSaving ? "Checking your answers…" : quizScore === null ? "Your score could not be checked. Try again once the quiz service is available." : isPracticeQuiz ? "Practice score only—this round does not affect member standings." : profile ? "Your score is on the member leaderboard." : "Nice try! Sign in as a member to save your score to the leaderboard."}</p>{!profile && quizScore !== null && !isPracticeQuiz && <button className="text-link" onClick={() => setModal("auth")}>Member sign in <ArrowUpRight size={14} /></button>}</div><button className="button button-outline button-small" onClick={resetQuiz}>Try again</button></div>}
             </div>
             <aside className="leaderboard-card">
               <div className="leaderboard-title"><div><Trophy size={17} /><span>MEMBER LEADERBOARD</span></div><span className="live-pill">LIVE</span></div>
@@ -541,7 +580,21 @@ function AuthModal({ onClose, notify }: { onClose: () => void; notify: (message:
       notify(mode === "signup" ? "Welcome to VCKAIA!" : "Welcome back.");
       onClose();
     } catch (error) {
-      notify(`Sign-in failed: ${error instanceof Error ? error.message : "Unknown Firebase error"}`, "error");
+      const code = error instanceof Error && "code" in error ? String(error.code) : "";
+      const message = code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found"
+        ? "Email or password is incorrect."
+        : code === "auth/email-already-in-use"
+          ? "That email already has an account. Switch to Sign in instead."
+          : code === "auth/weak-password"
+            ? "Choose a password with at least 8 characters."
+            : code === "auth/invalid-email"
+              ? "Enter a valid email address."
+              : code === "auth/operation-not-allowed"
+                ? "Email/password sign-in is not enabled in Firebase Authentication."
+                : code === "auth/too-many-requests"
+                  ? "Too many attempts. Wait a little and try again."
+                  : error instanceof Error ? error.message : "Unknown Firebase error";
+      notify(`Sign-in failed: ${message}`, "error");
     } finally { setBusy(false); }
   };
 
@@ -558,9 +611,13 @@ function AuthModal({ onClose, notify }: { onClose: () => void; notify: (message:
     } catch (error) {
       const code = error instanceof Error && "code" in error ? String(error.code) : "";
       const message = code === "auth/unauthorized-domain"
-        ? "This site is not authorized for sign-in yet. Add vckaia.github.io in Firebase Authentication → Settings → Authorized domains."
+        ? `This site is not authorized for sign-in yet. Add ${window.location.hostname} in Firebase Authentication → Settings → Authorized domains.`
         : code === "auth/operation-not-allowed"
           ? "Google sign-in is not enabled. Turn on the Google provider in Firebase Authentication."
+          : code === "auth/popup-closed-by-user"
+            ? "The Google sign-in window was closed before you finished."
+            : code === "auth/cancelled-popup-request"
+              ? "A Google sign-in window is already open. Finish that one first."
           : error instanceof Error ? error.message : "Unknown Firebase error";
       notify(`Google sign-in failed: ${message}`, "error");
     } finally { setBusy(false); }
@@ -812,7 +869,7 @@ function AdminPortal({ profile, authLoading, canManage, canManageCompetitions, c
 
   if (authLoading) return <div className="portal-gate"><div className="loading-spinner" /><p>Checking your access…</p></div>;
   if (!profile) return <div className="portal-shell"><header className="portal-topbar"><a className="brand" href={basePath}><span className="brand-mark"><Command size={19} /></span><span className="brand-word">VCK<span>AI</span>A</span></a><button className="text-link" onClick={onBack}>Back to website <ArrowUpRight size={14} /></button></header><main className="portal-gate"><Shield size={29} /><div className="eyebrow">VCKAIA / ADMIN PORTAL</div><h1>For the association team.</h1><p>Sign in with an account that an existing VCKAIA owner has granted access to. New member accounts don’t get admin access automatically.</p><button className="button button-lime" onClick={onAuth}>Member sign in <ArrowRight size={15} /></button></main></div>;
-  if (!canManage) return <div className="portal-shell"><header className="portal-topbar"><a className="brand" href={basePath}><span className="brand-mark"><Command size={19} /></span><span className="brand-word">VCK<span>AI</span>A</span></a><button className="text-link" onClick={onBack}>Back to website <ArrowUpRight size={14} /></button></header><main className="portal-gate"><Shield size={29} /><div className="eyebrow">MEMBER ACCESS ONLY</div><h1>This door is for the team.</h1><p>Your VCKAIA member account doesn’t have a dashboard role. An existing owner can grant editor, admin or owner access.</p><button className="button button-outline" onClick={() => void handleSignOut(notify, () => undefined)}>Sign out <ArrowRight size={15} /></button></main></div>;
+  if (!canManage) return <div className="portal-shell"><header className="portal-topbar"><a className="brand" href={basePath}><span className="brand-mark"><Command size={19} /></span><span className="brand-word">VCK<span>AI</span>A</span></a><button className="text-link" onClick={onBack}>Back to website <ArrowUpRight size={14} /></button></header><main className="portal-gate"><Shield size={29} /><div className="eyebrow">MEMBER ACCESS ONLY</div><h1>This door is for the team.</h1><p>Your VCKAIA member account doesn’t have a dashboard role. An existing owner can grant editor, admin or owner access.</p><div className="profile-notice admin-bootstrap-help"><strong>First owner setup (Firebase project owner only)</strong><br />Sign in once to create your profile. In Firebase Console, open Firestore Database → <code>profiles</code> → your account UID, then change its <code>role</code> from <code>member</code> to <code>owner</code>. Reload this page. Never change roles for an account you don’t control.</div><button className="button button-outline" onClick={() => void handleSignOut(notify, () => undefined)}>Sign out <ArrowRight size={15} /></button></main></div>;
 
   const createEvent = async (event: FormEvent) => {
     event.preventDefault();
