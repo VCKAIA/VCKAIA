@@ -21,7 +21,15 @@ import { isCloudinaryConfigured, uploadImage } from "./lib/cloudinary";
 type Modal = "auth" | "team" | "submit" | "assistant" | null;
 type Toast = { message: string; tone: "success" | "error" };
 type AdminTab = "overview" | "events" | "competitions" | "registrations" | "quizzes" | "submissions" | "content" | "members";
-type Question = { id: string; question: string; options: string[]; sequence: number; correctChoice?: number };
+type Question = {
+  id: string;
+  question: string;
+  options: string[];
+  sequence: number;
+  correctChoice?: number;
+  questionSi?: string;
+  optionsSi?: string[];
+};
 
 const practiceQuestions: Question[] = [
   {
@@ -30,6 +38,8 @@ const practiceQuestions: Question[] = [
     options: ["Learn patterns", "Charge its battery", "Connect to Wi-Fi"],
     sequence: 1,
     correctChoice: 0,
+    questionSi: "Training data model ekakata karanna udaw wenne mokakda?",
+    optionsSi: ["Patterns igena ganna", "Battery eka charge karanna", "Wi-Fi connect karanna"],
   },
   {
     id: "practice-ai-02",
@@ -37,6 +47,8 @@ const practiceQuestions: Question[] = [
     options: ["A computer screen glitch", "A confident answer that is false", "A slow internet connection"],
     sequence: 2,
     correctChoice: 1,
+    questionSi: "AI hallucination ekak kiyanne mokakda?",
+    optionsSi: ["Screen eka glitch wena eka", "Waradi uththarayak hari wage kiyanna eka", "Internet slow wena eka"],
   },
   {
     id: "practice-ai-03",
@@ -44,12 +56,74 @@ const practiceQuestions: Question[] = [
     options: ["Share your password", "Upload private student records", "Use a made-up example instead of personal data"],
     sequence: 3,
     correctChoice: 2,
+    questionSi: "Aluth AI tool ekak try karaddi safe ma de mokakda?",
+    optionsSi: ["Password eka share karana eka", "Student lage private details upload karana eka", "Personal details wenuwata fake example ekak use karana eka"],
+  },
+  {
+    id: "practice-ai-04",
+    question: "What is a prompt?",
+    options: ["An instruction or question given to AI", "A computer part", "A type of internet cable"],
+    sequence: 4,
+    correctChoice: 0,
+    questionSi: "Prompt ekak kiyanne mokakda?",
+    optionsSi: ["AI ekata dena instruction ekak ho prashnayak", "Computer part ekak", "Internet cable jathiyak"],
+  },
+  {
+    id: "practice-ai-05",
+    question: "Should you trust every answer an AI gives?",
+    options: ["Yes, AI is always right", "No, check important facts with a trusted source", "Only if it sounds confident"],
+    sequence: 5,
+    correctChoice: 1,
+    questionSi: "AI dena hema uththarayakma viswasa karanna hondada?",
+    optionsSi: ["Ow, AI hemadama hari", "Na, wedagath dewal trusted source ekakin check karanna", "Confident wage nam witharai"],
+  },
+  {
+    id: "practice-ai-06",
+    question: "What should you do if an AI answer seems unfair?",
+    options: ["Ignore the people affected", "Ask who might be missing from the examples and check with a person", "Assume the computer is neutral"],
+    sequence: 6,
+    correctChoice: 1,
+    questionSi: "AI uththarayak unfair wage penunoth mokakda karanna one?",
+    optionsSi: ["Eken balapana aya gana hithanne nathuwa inna", "Examples walin miss wela athi aya kawda kiyala balala kenekgen check karanna", "Computer eka neutral kiyala hithanna"],
   },
 ];
 
 const navItems = [
   ["Events", "events"], ["Competitions", "competitions"], ["Quick quiz", "quiz"],
-  ["Showcase", "showcase"], ["About", "about"], ["AI desk", "ai-desk"],
+  ["AI stories", "ai-stories"], ["Showcase", "showcase"], ["About", "about"], ["AI desk", "ai-desk"],
+];
+
+const storyArticles = [
+  {
+    title: "GPT-6 models demonstrate intrinsic protein-design capabilities",
+    date: "Nov 24, 2026",
+    source: "OpenAI · Science",
+    url: "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities/",
+    summary: "OpenAI reports lab tests where its models designed protein structures and sequences, with evidence of binding across five targets.",
+    summarySi: "OpenAI kiyanne eya lage models protein wala shape saha sequence design kala kiyala. Lab tests wala targets 5kadi binding evidence hambuna.",
+    takeaway: "AI can help researchers explore ideas, but lab experiments are still needed to check whether a design really works.",
+    takeawaySi: "AI ekata researchers lata aluth ideas explore karanna udaw karanna puluwan. Eth design eka hariyata wada karanawada kiyala balanna lab tests thama one.",
+  },
+  {
+    title: "Can AI help scientists identify promising drug candidates?",
+    date: "Nov 20, 2026",
+    source: "OpenAI · Research",
+    url: "https://openai.com/index/introducing-medchembench/",
+    summary: "MedChemBench is a benchmark for testing how well AI models reason about molecules and early-stage drug discovery.",
+    summarySi: "MedChemBench kiyanne molecules saha aluth beheth hoyana mul steps gena AI models hithana hati test karana benchmark ekak.",
+    takeaway: "A benchmark is a test set. It helps compare systems, but a high score does not prove a medicine is safe or effective.",
+    takeawaySi: "Benchmark ekak kiyanne test set ekak. Eken systems compare karanna puluwan; high score ekak thibunata behethak safe ho effective kiyala prove wenne na.",
+  },
+  {
+    title: "How OpenAI’s Performance Factory keeps ChatGPT fast",
+    date: "Nov 19, 2026",
+    source: "OpenAI · Engineering",
+    url: "https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/",
+    summary: "OpenAI describes automated workflows that use Codex to find and fix software performance problems.",
+    summarySi: "OpenAI explain karanawa Codex use karana automated workflows walin software slow wenna puluwan than hoyala fix karana hati.",
+    takeaway: "AI coding tools can help engineers, while people still review changes and decide what is safe to ship.",
+    takeawaySi: "AI coding tools engineers lata udaw wenawa. Eth changes review karala safe da kiyala final decision eka ganne minissu.",
+  },
 ];
 
 function formatDate(value: string) {
@@ -64,6 +138,8 @@ function App() {
   const [toast, setToast] = useState<Toast | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [language, setLanguage] = useState<"en" | "si">(() => window.localStorage.getItem("vckaia-language") === "si" ? "si" : "en");
+  const [featureErrors, setFeatureErrors] = useState<string[]>([]);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [competitions, setCompetitions] = useState<Competition[]>([]);
@@ -98,6 +174,12 @@ function App() {
   const canManage = Boolean(profile && ["owner", "admin", "editor"].includes(profile.role));
   const canManageUsers = profile?.role === "owner";
   const canManageCompetitions = Boolean(profile && ["owner", "admin"].includes(profile.role));
+  const isSinglish = language === "si";
+  const localized = (english: string, singlish: string) => isSinglish ? singlish : english;
+  const navLabels: Record<string, string> = isSinglish ? {
+    events: "Events", competitions: "Tharagawal", quiz: "Quick quiz",
+    "ai-stories": "AI kathandara", showcase: "Projects", about: "Apigana", "ai-desk": "AI help",
+  } : {};
   const memberRank = memberStats
     ? leaderboard.findIndex((entry) => entry.display_name === memberStats.display_name && entry.total_score === memberStats.total_score) + 1
     : 0;
@@ -120,6 +202,10 @@ function App() {
     };
   }, [accountMenuOpen]);
 
+  useEffect(() => {
+    window.localStorage.setItem("vckaia-language", language);
+  }, [language]);
+
   const notify = useCallback((message: string, tone: Toast["tone"] = "success") => {
     setToast({ message, tone });
     window.setTimeout(() => setToast(null), 4200);
@@ -135,25 +221,21 @@ function App() {
       setContent(data.content);
       setLeaderboard(data.leaderboard);
       setCompetitionResults(data.competitionResults);
-      setQuestions(data.questions.length ? data.questions : practiceQuestions);
+      setQuestions(data.questions.length ? data.questions.map((question) => ({
+        ...question,
+        ...(question.question_si ? { questionSi: question.question_si } : {}),
+        ...(question.options_si ? { optionsSi: question.options_si } : {}),
+      })) : practiceQuestions);
       setIsPracticeQuiz(data.questions.length === 0);
-      if (data.errors.length) {
-        const quizUnavailable = data.errors.some((error) => error.startsWith("quick quiz:"));
-        const competitionUnavailable = data.errors.some((error) => error.startsWith("competition standings:"));
-        const unavailable = [
-          quizUnavailable ? "Quick Quiz is in practice mode; scores are not saved until its service is deployed" : "",
-          competitionUnavailable ? "competition standings are unavailable" : "",
-        ].filter(Boolean);
-        if (unavailable.length) notify(`${unavailable.join("; ")}.`, "error");
-      }
+      setFeatureErrors(data.errors);
     } catch (error) {
       setQuestions(practiceQuestions);
       setIsPracticeQuiz(true);
-      notify(`VCKAIA content could not be loaded: ${error instanceof Error ? error.message : "Unknown Firebase error"}`, "error");
+      setFeatureErrors([`site data: ${error instanceof Error ? error.message : "Unknown Firebase error"}`]);
     } finally {
       setDataLoading(false);
     }
-  }, [notify]);
+  }, []);
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
@@ -292,9 +374,13 @@ function App() {
           <span className="brand-sub">VIDYARTHA COLLEGE<br />AI ASSOCIATION</span>
         </a>
         <nav className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation">
-          {navItems.map(([label, slug]) => <a className={currentPage === slug ? "active" : ""} key={slug} href={pagePath(slug)} onClick={() => setMenuOpen(false)}>{slug === "ai-desk" && <Sparkles size={14} />}{label}</a>)}
+          {navItems.map(([label, slug]) => <a className={currentPage === slug ? "active" : ""} key={slug} href={pagePath(slug)} onClick={() => setMenuOpen(false)}>{slug === "ai-desk" && <Sparkles size={14} />}{navLabels[slug] ?? label}</a>)}
         </nav>
         <div className="top-actions">
+          <div className="language-toggle" role="group" aria-label="Choose language">
+            <button type="button" aria-label="English" aria-pressed={!isSinglish} className={!isSinglish ? "active" : ""} onClick={() => setLanguage("en")}>EN</button>
+            <button type="button" aria-label="Singlish" aria-pressed={isSinglish} className={isSinglish ? "active" : ""} onClick={() => setLanguage("si")}>SI</button>
+          </div>
           {profile ? (
             <div className="account-menu" ref={accountMenuRef}>
               <button
@@ -309,15 +395,12 @@ function App() {
               {accountMenuOpen && <div className="account-menu-options" id="account-menu-options">
                 <div className="account-menu-name">{profile.display_name}</div>
                 <a href={profilePath} onClick={() => setAccountMenuOpen(false)}>My profile <ArrowUpRight size={14} /></a>
-                <a href={adminPath} onClick={() => setAccountMenuOpen(false)}>{canManage ? "Admin dashboard" : "Admin portal"} <ArrowUpRight size={14} /></a>
+                {canManage && <a href={adminPath} onClick={() => setAccountMenuOpen(false)}>Admin dashboard <ArrowUpRight size={14} /></a>}
                 <button type="button" onClick={() => { setAccountMenuOpen(false); void handleSignOut(notify, setProfile); }}>Sign out</button>
               </div>}
             </div>
           ) : (
-            <>
-              <a className="admin-top-link" href={adminPath}>Admin</a>
-              <button className="button button-outline button-small" onClick={() => setModal("auth")} disabled={authLoading}>Member login <ArrowUpRight size={14} /></button>
-            </>
+            <button className="button button-outline button-small" onClick={() => setModal("auth")} disabled={authLoading}>{localized("Member login", "Member login")} <ArrowUpRight size={14} /></button>
           )}
           <button className="mobile-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
@@ -368,13 +451,14 @@ function App() {
                 events: ["Workshops, meetups, and what’s coming up.", `${events.length.toString().padStart(2, "0")} upcoming`],
                 competitions: ["Bring a team. Represent your school.", `${competitions.length.toString().padStart(2, "0")} challenges`],
                 quiz: ["Try a quick AI and tech knowledge check.", "Play a quick round"],
+                "ai-stories": ["Read short, student-friendly AI stories with original sources.", "Read the sources"],
                 showcase: ["Student projects, ideas, and weekly AI news.", "Ideas from members"],
                 about: ["Meet the people and purpose behind VCKAIA.", "Learn about the association"],
                 "ai-desk": ["Get help with VCKAIA, learning AI, and project ideas.", "Ask the VCKAIA desk"],
               };
               return <a className="category-card" href={pagePath(slug)} key={slug}>
                 <span className="category-number">{String(index + 1).padStart(2, "0")}</span>
-                <span className="category-label">{label}</span>
+                <span className="category-label">{navLabels[slug] ?? label}</span>
                 <span className="category-description">{details[slug][0]}</span>
                 <span className="category-action">{details[slug][1]} <ArrowUpRight size={14} /></span>
               </a>;
@@ -384,6 +468,7 @@ function App() {
 
         {currentPage === "events" && <section className="section events-section" id="events">
           <SectionHeading index="01 / WHAT’S HAPPENING" title={<>Good things are<br /><span>on the calendar.</span></>} action="All events" href="#events" />
+          {featureErrors.some((error) => error.startsWith("site data:")) && <div className="profile-notice quiz-practice-notice">Live site content is temporarily unavailable. This does not affect the rest of the site.</div>}
           {events.length ? (
             <div className="event-grid">{events.map((event, index) => <article className={`event-card event-card-${index % 3}`} key={event.id}>
               <div className="card-overline"><span>VCKAIA EVENT</span><span>{String(index + 1).padStart(2, "0")}</span></div>
@@ -410,29 +495,48 @@ function App() {
               {comp.starts_at && <span className="challenge-date">{formatDate(comp.starts_at)}</span>}
             </article>) : <div className="challenge-empty">{dataLoading ? "Loading challenges…" : "The next challenge is taking shape."}<br /><span>Team registration opens when a competition is announced.</span></div>}
             <div className="season-note"><Trophy size={17} /><span>More than one competition. One season-long<br />race for the top of the standings.</span><span className="note-arrow">↗</span></div>
+            {featureErrors.some((error) => error.startsWith("competition standings:") || error.startsWith("site data:")) && <div className="profile-notice">Live competition data or standings are temporarily unavailable. This does not affect the rest of the site.</div>}
             <PublicCompetitionScoreboard results={competitionResults} loading={dataLoading} />
           </div>
         </section>}
 
+        {currentPage === "ai-stories" && <section className="section page-content stories-page">
+          <div className="page-kicker"><Sparkles size={18} /> VCKAIA / AI STORIES</div>
+          <h1>AI, explained<br /><span>without the hype.</span></h1>
+          <p>Short reading notes for students: what the announcement says, why it matters, and what it does not prove. Every story links to its original source.</p>
+          <div className="stories-note">{localized("Independent student-friendly summaries · Sources: official OpenAI newsroom · Dates shown as published by the source", "Student-friendly summaries · Sources: official OpenAI newsroom · Dates are from the source")}</div>
+          <div className="story-grid">{storyArticles.map((article) => <article className="story-card" key={article.url}>
+            <div className="story-meta"><span>{article.source}</span><time>{article.date}</time></div>
+            <h2>{article.title}</h2>
+            <div className="story-section"><span>THE STORY</span><p>{localized(article.summary, article.summarySi)}</p></div>
+            <div className="story-takeaway"><strong>Why it matters</strong><p>{localized(article.takeaway, article.takeawaySi)}</p></div>
+            <a className="button button-outline button-small story-source" href={article.url} target="_blank" rel="noopener noreferrer">Read the original source <ArrowUpRight size={14} /></a>
+          </article>)}</div>
+          <p className="stories-disclaimer">{localized("These are original summaries, not the articles themselves. AI research claims should be checked against the linked source and, where relevant, independent evidence.", "Me summaries original articles newei. AI research claims linked source eken, awashya nam independent evidence walin check karanna.")}</p>
+          <p className="stories-disclaimer">{localized("The language switch translates quiz content and story summaries; other site content is currently in English.", "Language switch eken quiz content saha story summaries Singlish walata maru wenawa. Anith site content danata English walin.")}</p>
+        </section>}
+
         {currentPage === "quiz" && <section className="section quiz-section" id="quiz">
           <div className="section-heading quiz-heading">
-            <div><div className="eyebrow">02 / THINK ON YOUR FEET</div><h2>A little <span>brain fuel.</span></h2><p>{questions.length} questions. No pressure. Just a quick spark of AI know-how.</p></div>
+            <div><div className="eyebrow">02 / THINK ON YOUR FEET</div><h2>{localized("A little ", "Podiyak ")}<span>{localized("brain fuel.", "AI danuma!")}</span></h2><p>{localized(`${questions.length} questions. No pressure. Just a quick spark of AI know-how.`, `Prashna ${questions.length}k. Bayawenna epa—AI gana podi knowledge round ekak.`)}</p></div>
             <div className="quiz-badge"><Zap size={16} /> QUICK QUIZ / {String(questions.length).padStart(2, "0")}</div>
           </div>
-          {isPracticeQuiz && <div className="profile-notice quiz-practice-notice">Practice round: try the quiz now. Practice scores are not saved to the member leaderboard.</div>}
+          {isPracticeQuiz && <div className="profile-notice quiz-practice-notice">{localized("Practice round: try the quiz now. Practice scores are not saved to the member leaderboard.", "Practice round ekak: danma quiz eka karanna. Me score eka member leaderboard ekata save wenne na.")}</div>}
+          {featureErrors.some((error) => error.startsWith("quick quiz:")) && <div className="profile-notice quiz-practice-notice">{localized("The live quiz service is unavailable, so this page is using the local practice set.", "Live quiz service eka danata wada karanne na, e nisa me page eke practice questions pennanawa.")}</div>}
+          {isSinglish && !isPracticeQuiz && <div className="profile-notice quiz-practice-notice">Singlish questions are shown when editors add them. Questions without a translation stay in English.</div>}
           <div className="quiz-layout">
             <div className="quiz-card">
               {questions.length === 0 ? <EmptyState loading={dataLoading} icon={<Zap />} title="A new quick quiz is on the way." text="The association team is preparing the next questions." /> : !quizDone ? <>
-                  <div className="quiz-progress"><span>QUESTION {String(quizIndex + 1).padStart(2, "0")} <i>/ {String(questions.length).padStart(2, "0")}</i></span><div><span style={{ width: `${((quizIndex + 1) / questions.length) * 100}%` }} /></div><span>{questions.length} Qs</span></div>
-                  <h3>{questions[quizIndex].question}</h3>
-                  <div className="quiz-options">{questions[quizIndex].options.map((option, i) => <button key={option} className={`quiz-option ${quizChoice === i ? "selected" : ""}`} onClick={() => setQuizChoice(i)}><span className="option-letter">{String.fromCharCode(65 + i)}</span>{option}<span className="option-check">{quizChoice === i && <Check size={16} />}</span></button>)}</div>
-                  <button className="button button-lime quiz-next" disabled={quizChoice === null || quizSaving} onClick={answerQuestion}>{quizIndex === questions.length - 1 ? "See my score" : "Lock it in"} <ArrowRight size={16} /></button>
-                </> : <div className="quiz-result"><div className="result-mark">{quizScore === null ? "—" : `${quizScore}/${questions.length}`}</div><div><div className="eyebrow">THAT’S A WRAP</div><h3>{quizScore === null ? "Answers checked." : quizScore === questions.length ? "Brilliantly done." : quizScore > 0 ? "Good thinking." : "Curiosity counts."}</h3><p>{quizSaving ? "Checking your answers…" : quizScore === null ? "Your score could not be checked. Try again once the quiz service is available." : isPracticeQuiz ? "Practice score only—this round does not affect member standings." : profile ? "Your score is on the member leaderboard." : "Nice try! Sign in as a member to save your score to the leaderboard."}</p>{!profile && quizScore !== null && !isPracticeQuiz && <button className="text-link" onClick={() => setModal("auth")}>Member sign in <ArrowUpRight size={14} /></button>}</div><button className="button button-outline button-small" onClick={resetQuiz}>Try again</button></div>}
+                  <div className="quiz-progress"><span>{localized("QUESTION", "PRASHNAWA")} {String(quizIndex + 1).padStart(2, "0")} <i>/ {String(questions.length).padStart(2, "0")}</i></span><div><span style={{ width: `${((quizIndex + 1) / questions.length) * 100}%` }} /></div><span>{questions.length} Qs</span></div>
+                  <h3>{isSinglish ? questions[quizIndex].questionSi ?? questions[quizIndex].question : questions[quizIndex].question}</h3>
+                  <div className="quiz-options">{questions[quizIndex].options.map((option, i) => <button key={option} className={`quiz-option ${quizChoice === i ? "selected" : ""}`} onClick={() => setQuizChoice(i)}><span className="option-letter">{String.fromCharCode(65 + i)}</span>{isSinglish ? questions[quizIndex].optionsSi?.[i] ?? option : option}<span className="option-check">{quizChoice === i && <Check size={16} />}</span></button>)}</div>
+                  <button className="button button-lime quiz-next" disabled={quizChoice === null || quizSaving} onClick={answerQuestion}>{quizIndex === questions.length - 1 ? localized("See my score", "Score eka balanna") : localized("Lock it in", "Select karanna")} <ArrowRight size={16} /></button>
+                </> : <div className="quiz-result"><div className="result-mark">{quizScore === null ? "—" : `${quizScore}/${questions.length}`}</div><div><div className="eyebrow">{localized("THAT’S A WRAP", "Quiz eka iwara una")}</div><h3>{quizScore === null ? localized("Answers checked.", "Answers check kala.") : quizScore === questions.length ? localized("Brilliantly done.", "Supiri! Hariyata kala.") : quizScore > 0 ? localized("Good thinking.", "Hondata hithuwa.") : localized("Curiosity counts.", "Curious wena eka thamai wedagath.")}</h3><p>{quizSaving ? localized("Checking your answers…", "Answers check karanawa…") : quizScore === null ? localized("Your score could not be checked. Try again once the quiz service is available.", "Score eka check karanna bari una. Quiz service eka awama aye try karanna.") : isPracticeQuiz ? localized("Practice score only—this round does not affect member standings.", "Practice score ekak witharai—member leaderboard ekata meka add wenne na.") : profile ? localized("Your score is on the member leaderboard.", "Oyage score eka member leaderboard eke thiyenawa.") : localized("Nice try! Sign in as a member to save your score to the leaderboard.", "Hondai! Score eka save karanna member kenek widihata sign in wenna.")}</p>{!profile && quizScore !== null && !isPracticeQuiz && <button className="text-link" onClick={() => setModal("auth")}>{localized("Member sign in", "Member sign in")} <ArrowUpRight size={14} /></button>}</div><button className="button button-outline button-small" onClick={resetQuiz}>{localized("Try again", "Aye try karanna")}</button></div>}
             </div>
             <aside className="leaderboard-card">
               <div className="leaderboard-title"><div><Trophy size={17} /><span>MEMBER LEADERBOARD</span></div><span className="live-pill">LIVE</span></div>
               <p>Good questions deserve a little recognition.</p>
-              {leaderboard.length ? <ol className="leaderboard-list">{leaderboard.slice(0, 5).map((entry, i) => <li key={`${entry.display_name}-${i}`}><span className={`rank rank-${i + 1}`}>{String(i + 1).padStart(2, "0")}</span><span className="leader-name">{entry.display_name}</span><span className="leader-points">{entry.total_score} <small>PTS</small></span></li>)}</ol> : <div className="leaderboard-empty">{dataLoading ? "Loading member scores…" : "Your name could be first here."}<br /><span>Members can save scores after a quick quiz.</span></div>}
+              {leaderboard.length ? <ol className="leaderboard-list">{leaderboard.slice(0, 5).map((entry, i) => <li key={`${entry.display_name}-${i}`}><span className={`rank rank-${i + 1}`}>{String(i + 1).padStart(2, "0")}</span><span className="leader-name">{entry.display_name}</span><span className="leader-points">{entry.total_score} <small>PTS</small></span></li>)}</ol> : <div className="leaderboard-empty">{featureErrors.some((error) => error.startsWith("member leaderboard:")) ? "The member leaderboard is temporarily unavailable." : dataLoading ? "Loading member scores…" : "Your name could be first here."}<br /><span>Members can save scores after a quick quiz.</span></div>}
               <div className="leaderboard-foot">MEMBER SCORES · UPDATED LIVE</div>
             </aside>
           </div>
@@ -440,6 +544,7 @@ function App() {
 
         {currentPage === "showcase" && <section className="section showcase-section" id="showcase">
           <SectionHeading index="03 / IDEAS IN THE WILD" title={<>Curiosity, <span>on display.</span></>} action="Submit an idea" href="#submit" onAction={(event) => { event.preventDefault(); setModal("submit"); }} />
+          {featureErrors.some((error) => error.startsWith("site data:")) && <div className="profile-notice quiz-practice-notice">Live projects and news are temporarily unavailable. This does not affect the rest of the site.</div>}
           <div className="showcase-columns">
             <div className="showcase-column"><div className="column-heading"><span>BUILT BY MEMBERS</span><span>PROJECTS / {content.filter((x) => x.type === "project").length.toString().padStart(2, "0")}</span></div>
               {content.filter((x) => x.type === "project").length ? content.filter((x) => x.type === "project").map((item) => <article className="showcase-item" key={item.id}>{item.image_url && <img className="content-cover" src={item.image_url} alt={`${item.title} cover`} loading="lazy" />}<div className="showcase-date">{formatDate(item.created_at)}</div><h3>{item.title}</h3><p>{item.summary}</p><span className="read-more">VCKAIA MEMBER PROJECT</span></article>) : <EmptyState loading={dataLoading} icon={<Cpu />} title="The project wall is waiting." text="Members can submit a project for the team to review and publish." />}
@@ -500,7 +605,7 @@ function App() {
           </div>}
         </section>}
 
-        <footer className="footer"><a className="brand footer-brand" href={pagePath("home")}><span className="brand-mark"><Command size={17} /></span><span className="brand-word">VCK<span>AI</span>A</span></a><span>MADE WITH QUESTIONS AT VIDYARTHA COLLEGE.</span><a className="footer-admin-link" href={adminPath}>Admin portal</a><span>© {new Date().getFullYear()} VCKAIA</span></footer>
+        <footer className="footer"><a className="brand footer-brand" href={pagePath("home")}><span className="brand-mark"><Command size={17} /></span><span className="brand-word">VCK<span>AI</span>A</span></a><span>MADE WITH QUESTIONS AT VIDYARTHA COLLEGE.</span>{canManage && <a className="footer-admin-link" href={adminPath}>Admin dashboard</a>}<span>© {new Date().getFullYear()} VCKAIA</span></footer>
       </main>
 
       {modal === "auth" && <AuthModal onClose={() => setModal(null)} notify={notify} />}
@@ -831,6 +936,8 @@ function AdminPortal({ profile, authLoading, canManage, canManageCompetitions, c
   const [scoreEntry, setScoreEntry] = useState<{ registrationId: string; score: string }>({ registrationId: "", score: "" });
   const [questionPrompt, setQuestionPrompt] = useState("");
   const [questionChoices, setQuestionChoices] = useState("");
+  const [questionPromptSi, setQuestionPromptSi] = useState("");
+  const [questionChoicesSi, setQuestionChoicesSi] = useState("");
   const [questionCorrect, setQuestionCorrect] = useState("0");
   const [questionSequence, setQuestionSequence] = useState("1");
   const [questionStatus, setQuestionStatus] = useState<"draft" | "published">("draft");
@@ -843,6 +950,7 @@ function AdminPortal({ profile, authLoading, canManage, canManageCompetitions, c
   const [contentStatus, setContentStatus] = useState<"draft" | "published">("draft");
   const [editingContentId, setEditingContentId] = useState<string | null>(null);
   const parsedQuestionChoices = questionChoices.split(/\r?\n/).map((choice) => choice.trim()).filter(Boolean);
+  const parsedQuestionChoicesSi = questionChoicesSi.split(/\r?\n/).map((choice) => choice.trim()).filter(Boolean);
 
   const refresh = useCallback(async () => {
     if (!isFirebaseConfigured || !canManage) return;
@@ -917,6 +1025,8 @@ function AdminPortal({ profile, authLoading, canManage, canManageCompetitions, c
     setEditingQuestionId(null);
     setQuestionPrompt("");
     setQuestionChoices("");
+    setQuestionPromptSi("");
+    setQuestionChoicesSi("");
     setQuestionCorrect("0");
     setQuestionSequence(String(managedQuestions.length + 1));
     setQuestionStatus("draft");
@@ -929,7 +1039,19 @@ function AdminPortal({ profile, authLoading, canManage, canManageCompetitions, c
       notify("Add 2–5 answer choices and select the correct one.", "error");
       return;
     }
-    const question = { prompt: questionPrompt.trim(), choices, correct_choice: correctChoice, sequence: Number(questionSequence), status: questionStatus };
+    if (parsedQuestionChoicesSi.length > 0 && parsedQuestionChoicesSi.length !== choices.length) {
+      notify("Add one Singlish answer choice for each English answer, in the same order.", "error");
+      return;
+    }
+    const question = {
+      prompt: questionPrompt.trim(),
+      choices,
+      correct_choice: correctChoice,
+      sequence: Number(questionSequence),
+      status: questionStatus,
+      prompt_si: questionPromptSi.trim() || null,
+      choices_si: parsedQuestionChoicesSi.length ? parsedQuestionChoicesSi : null,
+    };
     try {
       if (editingQuestionId) await updateRecord("quickQuizQuestions", editingQuestionId, question);
       else await addRecord("quickQuizQuestions", question);
@@ -940,6 +1062,8 @@ function AdminPortal({ profile, authLoading, canManage, canManageCompetitions, c
     setEditingQuestionId(question.id);
     setQuestionPrompt(question.prompt);
     setQuestionChoices(question.choices.join("\n"));
+    setQuestionPromptSi(question.prompt_si ?? "");
+    setQuestionChoicesSi(question.choices_si?.join("\n") ?? "");
     setQuestionCorrect(String(question.correct_choice));
     setQuestionSequence(String(question.sequence));
     setQuestionStatus(question.status === "published" ? "published" : "draft");
@@ -1023,7 +1147,7 @@ function AdminPortal({ profile, authLoading, canManage, canManageCompetitions, c
         {!loading && tab === "events" && <div className="admin-content-grid"><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">CREATE ANNOUNCEMENT</span><h2>Put it on the calendar.</h2></div></div><form className="form-stack admin-form" onSubmit={(event) => void createEvent(event)}><label>Event title<input value={eventTitle} onChange={(event) => setEventTitle(event.target.value)} maxLength={120} required placeholder="e.g. Build your first chatbot" /></label><label>Short description<textarea rows={3} value={eventSummary} onChange={(event) => setEventSummary(event.target.value)} maxLength={500} required placeholder="What will students learn or do?" /></label><div className="form-row"><label>When<input type="datetime-local" value={eventDate} onChange={(event) => setEventDate(event.target.value)} required /></label><label>Where<input value={eventLocation} onChange={(event) => setEventLocation(event.target.value)} maxLength={120} placeholder="Room or meeting link" /></label></div><button className="button button-lime" type="submit">Create event draft <Plus size={15} /></button></form></section><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">EVENT BOARD</span><h2>Drafts and published.</h2></div><span className="count-pill">{adminEvents.length}</span></div><div className="admin-record-list">{adminEvents.length ? adminEvents.map((item) => <div className="admin-record" key={item.id}><div><strong>{item.title}</strong><small>{formatDate(item.starts_at)} · {item.location}</small></div><div className="record-actions"><span className={`status-pill status-${item.status}`}>{item.status}</span>{item.status !== "published" && <button className="tiny-action" onClick={() => void setEventStatus(item.id, "published")}>Publish</button>}{item.status !== "archived" && <button className="tiny-action subdued" onClick={() => void setEventStatus(item.id, "archived")}>Archive</button>}</div></div>) : <div className="admin-empty">No events yet. Create a draft to get started.</div>}</div></section></div>}
         {!loading && tab === "competitions" && <div className="admin-content-grid"><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">SEASON STRUCTURE</span><h2>Group competitions.</h2></div></div><form className="inline-create" onSubmit={(event) => void createSeries(event)}><label htmlFor="series-title">New series</label><div><input id="series-title" value={seriesTitle} onChange={(event) => setSeriesTitle(event.target.value)} maxLength={120} required placeholder="e.g. VCKAIA Challenge Season 01" /><button className="button button-lime button-small"><Plus size={15} /> Create</button></div></form><div className="series-list">{series.length ? series.map((item) => <div className="series-record" key={item.id}><span className="series-badge"><Trophy size={16} /></span><span><strong>{item.title}</strong><small>{adminCompetitions.filter((comp) => comp.series_id === item.id).length} competitions · {item.status}</small></span><button className="tiny-action" onClick={() => void updateSeriesStatus(item.id, item.status === "active" ? "archived" : "active")}>{item.status === "active" ? "Archive" : "Reactivate"}</button></div>) : <div className="admin-empty">Create a series to group challenges and calculate season standings.</div>}</div></section><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">NEW CHALLENGE</span><h2>Open the challenge board.</h2></div></div><form className="form-stack admin-form" onSubmit={(event) => void createCompetition(event)}><label>Competition title<input value={compTitle} onChange={(event) => setCompTitle(event.target.value)} required maxLength={120} placeholder="Name this challenge" /></label><label>Description<textarea value={compDescription} onChange={(event) => setCompDescription(event.target.value)} required maxLength={500} rows={3} placeholder="What will teams do?" /></label><label>Competition series<select value={compSeriesId} onChange={(event) => setCompSeriesId(event.target.value)} required><option value="">Choose a series</option>{series.filter((item) => item.status === "active").map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}</select></label><button className="button button-lime" type="submit">Create draft competition <Plus size={15} /></button></form></section><section className="dashboard-panel panel-full"><div className="panel-title"><div><span className="eyebrow">CHALLENGE BOARD</span><h2>Publish and open registration.</h2></div></div><div className="admin-record-list">{adminCompetitions.length ? adminCompetitions.map((item) => <div className="admin-record" key={item.id}><div><strong>{item.title}</strong><small>{item.description}</small><small>{series.find((row) => row.id === item.series_id)?.title ?? "No series"}</small></div><div className="record-actions"><span className={`status-pill status-${item.status}`}>{item.status}</span><button className="tiny-action" onClick={() => void updateCompetition(item.id, { status: item.status === "published" ? "draft" : "published" })}>{item.status === "published" ? "Unpublish" : "Publish"}</button><button className={`tiny-action ${item.registration_open ? "subdued" : ""}`} disabled={item.status !== "published"} onClick={() => void updateCompetition(item.id, { registration_open: !item.registration_open })}>{item.registration_open ? "Close entries" : "Open entries"}</button></div></div>) : <div className="admin-empty">Create a series, then add a challenge.</div>}</div></section></div>}
         {!loading && tab === "registrations" && <div className="dashboard-grid"><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">INTER-SCHOOL ENTRIES</span><h2>Teams from every school.</h2></div><span className="count-pill">{registrations.length}</span></div><label className="filter-label">Filter by challenge<select value={registrationFilter} onChange={(event) => setRegistrationFilter(event.target.value)}><option value="">All competitions</option>{adminCompetitions.map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}</select></label><div className="registration-list">{filteredRegistrations.length ? filteredRegistrations.map((item) => <article className="registration-record" key={item.id}><div className="record-number">{item.team_name.slice(0, 1).toUpperCase()}</div><div><strong>{item.team_name}</strong><span>{item.school} · {adminCompetitions.find((comp) => comp.id === item.competition_id)?.title ?? "Competition"}</span><small>Captain: {item.captain_name} · <a href={`mailto:${item.captain_email}`}>{item.captain_email}</a>{item.captain_phone ? ` · ${item.captain_phone}` : ""}</small>{item.teammate_names.length > 0 && <small>Team: {item.teammate_names.join(", ")}</small>}</div></article>) : <div className="admin-empty">No team registrations yet.</div>}</div></section><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">COMPETITION RESULTS</span><h2>Enter the points.</h2></div></div><form className="form-stack admin-form" onSubmit={(event) => void saveResult(event)}><label>Registered team<select value={scoreEntry.registrationId} onChange={(event) => setScoreEntry({ ...scoreEntry, registrationId: event.target.value })} required><option value="">Choose a team</option>{registrations.map((item) => <option value={item.id} key={item.id}>{item.team_name} — {adminCompetitions.find((comp) => comp.id === item.competition_id)?.title ?? "Competition"}</option>)}</select></label><label>Score<input type="number" min="0" max="1000000" step="1" value={scoreEntry.score} onChange={(event) => setScoreEntry({ ...scoreEntry, score: event.target.value })} required placeholder="Points earned" /></label><button className="button button-lime">Save competition result <Check size={15} /></button></form><div className="admin-empty">Scores are grouped by competition series to show cumulative team standings.</div></section><section className="dashboard-panel panel-full"><div className="panel-title"><div><span className="eyebrow">RESULTS LEDGER</span><h2>Scores entered so far.</h2></div></div><div className="admin-record-list">{results.length ? results.map((item) => <div className="admin-record" key={item.id}><div><strong>{item.team?.team_name ?? "Team"} · {item.team?.school ?? "School"}</strong><small>{item.competition?.title ?? "Competition"} · {series.find((row) => row.id === item.competition?.series_id)?.title ?? "Series"}</small></div><b className="result-points">{item.score} PTS</b></div>) : <div className="admin-empty">Competition results will appear here after scoring.</div>}</div></section></div>}
-        {!loading && tab === "quizzes" && <div className="admin-content-grid"><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">{editingQuestionId ? "EDIT QUESTION" : "QUIZ EDITOR"}</span><h2>{editingQuestionId ? "Tune the question." : "Write a quick quiz."}</h2><p className="panel-description">Publish up to ten questions. Correct answers stay private on the server and scores are checked before saving.</p></div></div><form className="form-stack admin-form" onSubmit={(event) => void saveQuestion(event)}><label>Question<input value={questionPrompt} onChange={(event) => setQuestionPrompt(event.target.value)} minLength={5} maxLength={300} required placeholder="Write a clear AI or tech question" /></label><label>Answer choices <span className="optional-label">ONE PER LINE · 2–5</span><textarea rows={5} value={questionChoices} onChange={(event) => setQuestionChoices(event.target.value)} required placeholder={"First answer\nSecond answer\nThird answer"} /></label><label>Correct answer<select value={questionCorrect} onChange={(event) => setQuestionCorrect(event.target.value)}>{parsedQuestionChoices.map((choice, index) => <option key={index} value={index}>{String.fromCharCode(65 + index)} · {choice}</option>)}</select></label><div className="form-row"><label>Question order<input type="number" min="0" max="1000" value={questionSequence} onChange={(event) => setQuestionSequence(event.target.value)} required /></label><label>Visibility<select value={questionStatus} onChange={(event) => setQuestionStatus(event.target.value as "draft" | "published")}><option value="draft">Draft</option><option value="published">Published</option></select></label></div><div className="review-actions"><button className="button button-lime" type="submit">{editingQuestionId ? "Save question" : "Add question"} <Plus size={14} /></button>{editingQuestionId && <button className="button button-outline" type="button" onClick={resetQuestionForm}>Cancel edit</button>}</div></form></section><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">QUESTION BANK</span><h2>{managedQuestions.length} questions.</h2></div></div><div className="admin-record-list">{managedQuestions.length ? managedQuestions.map((question) => <article className="question-record" key={question.id}><div className="review-meta"><span className={`status-pill status-${question.status}`}>{question.status}</span><span className="question-order">#{question.sequence}</span></div><h3>{question.prompt}</h3><p>Correct: {question.choices[question.correct_choice] ?? "Not set"}</p><div className="review-actions"><button className="tiny-action" onClick={() => editQuestion(question)}>Edit</button><button className="tiny-action" onClick={() => void updateQuestionStatus(question, question.status === "published" ? "draft" : "published")}>{question.status === "published" ? "Unpublish" : "Publish"}</button>{question.status !== "archived" && <button className="tiny-action subdued" onClick={() => void updateQuestionStatus(question, "archived")}>Archive</button>}</div></article>) : <div className="admin-empty">Add questions for students to answer. Draft questions won’t appear in the public quiz.</div>}</div></section></div>}
+        {!loading && tab === "quizzes" && <div className="admin-content-grid"><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">{editingQuestionId ? "EDIT QUESTION" : "QUIZ EDITOR"}</span><h2>{editingQuestionId ? "Tune the question." : "Write a quick quiz."}</h2><p className="panel-description">Publish up to ten questions. Correct answers stay private on the server and scores are checked before saving. Add Singlish versions so students can switch languages.</p></div></div><form className="form-stack admin-form" onSubmit={(event) => void saveQuestion(event)}><label>Question<input value={questionPrompt} onChange={(event) => setQuestionPrompt(event.target.value)} minLength={5} maxLength={300} required placeholder="Write a clear AI or tech question" /></label><label>Question in Singlish <span className="optional-label">OPTIONAL · ROMANIZED SINHALA</span><input value={questionPromptSi} onChange={(event) => setQuestionPromptSi(event.target.value)} maxLength={300} placeholder="AI ekakata prompt ekak kiyanne mokakda?" /></label><label>Answer choices <span className="optional-label">ONE PER LINE · 2–5</span><textarea rows={5} value={questionChoices} onChange={(event) => setQuestionChoices(event.target.value)} required placeholder={"First answer\nSecond answer\nThird answer"} /></label><label>Answer choices in Singlish <span className="optional-label">OPTIONAL · SAME ORDER, ONE PER LINE</span><textarea rows={5} value={questionChoicesSi} onChange={(event) => setQuestionChoicesSi(event.target.value)} placeholder={"Palaweni uththaraya\nDeweni uththaraya\nThunweni uththaraya"} /></label><label>Correct answer<select value={questionCorrect} onChange={(event) => setQuestionCorrect(event.target.value)}>{parsedQuestionChoices.map((choice, index) => <option key={index} value={index}>{String.fromCharCode(65 + index)} · {choice}</option>)}</select></label><div className="form-row"><label>Question order<input type="number" min="0" max="1000" value={questionSequence} onChange={(event) => setQuestionSequence(event.target.value)} required /></label><label>Visibility<select value={questionStatus} onChange={(event) => setQuestionStatus(event.target.value as "draft" | "published")}><option value="draft">Draft</option><option value="published">Published</option></select></label></div><div className="review-actions"><button className="button button-lime" type="submit">{editingQuestionId ? "Save question" : "Add question"} <Plus size={14} /></button>{editingQuestionId && <button className="button button-outline" type="button" onClick={resetQuestionForm}>Cancel edit</button>}</div></form></section><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">QUESTION BANK</span><h2>{managedQuestions.length} questions.</h2></div></div><div className="admin-record-list">{managedQuestions.length ? managedQuestions.map((question) => <article className="question-record" key={question.id}><div className="review-meta"><span className={`status-pill status-${question.status}`}>{question.status}</span><span className="question-order">#{question.sequence}</span></div><h3>{question.prompt}</h3><p>Correct: {question.choices[question.correct_choice] ?? "Not set"}</p><div className="review-actions"><button className="tiny-action" onClick={() => editQuestion(question)}>Edit</button><button className="tiny-action" onClick={() => void updateQuestionStatus(question, question.status === "published" ? "draft" : "published")}>{question.status === "published" ? "Unpublish" : "Publish"}</button>{question.status !== "archived" && <button className="tiny-action subdued" onClick={() => void updateQuestionStatus(question, "archived")}>Archive</button>}</div></article>) : <div className="admin-empty">Add questions for students to answer. Draft questions won’t appear in the public quiz.</div>}</div></section></div>}
         {!loading && tab === "content" && <div className="admin-content-grid">
           <section className="dashboard-panel">
             <div className="panel-title"><div><span className="eyebrow">{editingContentId ? "EDIT CONTENT" : "PUBLISHING DESK"}</span><h2>{editingContentId ? "Update the story." : "Share a useful signal."}</h2></div></div>

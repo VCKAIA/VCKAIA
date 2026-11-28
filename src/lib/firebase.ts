@@ -89,10 +89,14 @@ export type PublicCompetitionResult = {
   competition_id: string; competition_title: string; series_id: string;
   series_title: string; team_name: string; school: string; score: number;
 };
-export type Question = { id: string; question: string; options: string[]; sequence: number };
+export type Question = {
+  id: string; question: string; options: string[]; sequence: number;
+  question_si?: string | null; options_si?: string[] | null;
+};
 export type ManagedQuestion = {
   id: string; prompt: string; choices: string[]; correct_choice: number;
   sequence: number; status: "draft" | "published" | "archived";
+  prompt_si?: string | null; choices_si?: string[] | null;
 };
 export type CompetitionSeries = { id: string; title: string; status: string };
 export type MemberProfile = Profile;

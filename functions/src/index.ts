@@ -105,6 +105,8 @@ export const getQuickQuizQuestions = onCall(async () => {
     question: question.get("prompt"),
     options: question.get("choices"),
     sequence: question.get("sequence"),
+    ...(typeof question.get("prompt_si") === "string" ? { question_si: question.get("prompt_si") as string } : {}),
+    ...(Array.isArray(question.get("choices_si")) ? { options_si: question.get("choices_si") as string[] } : {}),
   }));
 });
 
