@@ -14,16 +14,16 @@ The public site displays a setup notice until Firebase is configured. No forms r
 
 ## Pages and hosting
 
-The site has dedicated Home, Events, Competitions, Quick Quiz, AI Stories, Showcase, About, AI Desk, Profile, and Admin routes. GitHub Pages serves them under `/VCKAIA/` and publishes an SPA fallback; Vercel serves the same routes from `/` using `vercel.json`. Vercel Analytics measures site visits and page views; it does not provide member quiz scores or profile statistics.
+The site has dedicated Home, Events, Competitions, Quick Quiz, AI Stories, Showcase, About, AI Desk, Member Portal (`/profile`), and Admin routes. The member portal includes quiz stats, the member leaderboard, a click-to-play Google AI lesson with sound, and free tutorials. Its English/Sinhala language control only changes the portal content; the separate Quick Quiz control only translates the questions and answer choices. GitHub Pages serves the routes under `/VCKAIA/` and publishes an SPA fallback; Vercel serves the same routes from `/` using `vercel.json`.
 
-The Quick Quiz falls back to a six-question beginner practice round if Firebase Functions or published quiz content is unavailable. Practice scores are local only and never enter the leaderboard. The English/Singlish switch translates practice questions and student-friendly AI story summaries. Quiz editors can add optional Singlish versions to published questions; untranslated content remains in English. For live questions and scoring, deploy Functions and publish questions from the admin dashboard.
+The Quick Quiz falls back to a six-question beginner practice round if Firebase Functions or published quiz content is unavailable. Practice scores are local only and never enter the leaderboard. Quiz editors can add optional Sinhala question and answer-choice translations to published questions; untranslated questions remain in English. For live questions and scoring, deploy Functions and publish questions from the admin dashboard.
 
 ## Configure Firebase
 
 Use Node.js 22 for deploying Cloud Functions.
 
 1. Create or select a Firebase project. In **Project settings → General → Your apps**, create a web app and copy its public web configuration to `.env.local` using the variable names in `.env.example`. The web API key identifies the project; do not put server secrets in `VITE_` variables.
-2. Enable **Email/Password** and **Google** providers in Firebase Authentication. The GitHub Pages host `vckaia.github.io` is already on this project's authorized-domain list. Ensure the Google OAuth provider is enabled for both the GitHub Pages and Firebase Hosting domains.
+2. Enable **Email/Password** and **Google** providers in Firebase Authentication. Under **Authentication → Settings → Authorized domains**, make sure `vckaia.github.io`, `vckaia.vercel.app`, and `vckaia.firebaseapp.com` are listed. Google sign-in reports the exact current hostname if one is missing. For Firebase's Google provider, use the project's configured web client and authorized redirect URI shown in the Firebase console.
 3. Install and deploy the functions and Firestore policies. Cloud Functions require the Firebase project to use the **Blaze** plan:
 
    ```sh

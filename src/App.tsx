@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Bot, Check, ChevronDown, CircleUserRound,
-  Command, Cpu, GraduationCap, Menu, Plus, Shield, Sparkles,
-  Trophy, X, Zap,
+  ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Bot, CalendarDays, Check,
+  ChevronDown, CircleUserRound, Command, Cpu, ExternalLink, GraduationCap,
+  LayoutDashboard, Menu, MessageCircle, Newspaper, Plus, Play, Shield, Sparkles, Trophy, Users, X, Zap,
 } from "lucide-react";
 import {
   addRecord, askVckaiaAssistant, assignMemberRole,
@@ -38,8 +38,8 @@ const practiceQuestions: Question[] = [
     options: ["Learn patterns", "Charge its battery", "Connect to Wi-Fi"],
     sequence: 1,
     correctChoice: 0,
-    questionSi: "Training data model ekakata karanna udaw wenne mokakda?",
-    optionsSi: ["Patterns igena ganna", "Battery eka charge karanna", "Wi-Fi connect karanna"],
+    questionSi: "Training data එක machine-learning model එකකට කරන්න උදව් වෙන්නේ මොකක්ද?",
+    optionsSi: ["රටා (patterns) හඳුනාගන්න", "Battery එක charge කරන්න", "Wi-Fi එකට connect වෙන්න"],
   },
   {
     id: "practice-ai-02",
@@ -47,8 +47,8 @@ const practiceQuestions: Question[] = [
     options: ["A computer screen glitch", "A confident answer that is false", "A slow internet connection"],
     sequence: 2,
     correctChoice: 1,
-    questionSi: "AI hallucination ekak kiyanne mokakda?",
-    optionsSi: ["Screen eka glitch wena eka", "Waradi uththarayak hari wage kiyanna eka", "Internet slow wena eka"],
+    questionSi: "AI hallucination එකක් කියන්නේ මොකක්ද?",
+    optionsSi: ["Computer screen එකේ glitch එකක්", "වැරදි පිළිතුරක් විශ්වාසයෙන් ලබාදීම", "Internet connection එක මන්දගාමී වීම"],
   },
   {
     id: "practice-ai-03",
@@ -56,8 +56,8 @@ const practiceQuestions: Question[] = [
     options: ["Share your password", "Upload private student records", "Use a made-up example instead of personal data"],
     sequence: 3,
     correctChoice: 2,
-    questionSi: "Aluth AI tool ekak try karaddi safe ma de mokakda?",
-    optionsSi: ["Password eka share karana eka", "Student lage private details upload karana eka", "Personal details wenuwata fake example ekak use karana eka"],
+    questionSi: "අලුත් AI tool එකක් භාවිතා කරන විට වඩාත් ආරක්ෂිත ක්‍රමය මොකක්ද?",
+    optionsSi: ["Password එක share කිරීම", "සිසුන්ගේ පෞද්ගලික තොරතුරු upload කිරීම", "පෞද්ගලික තොරතුරු වෙනුවට කල්පිත example එකක් භාවිතා කිරීම"],
   },
   {
     id: "practice-ai-04",
@@ -65,8 +65,8 @@ const practiceQuestions: Question[] = [
     options: ["An instruction or question given to AI", "A computer part", "A type of internet cable"],
     sequence: 4,
     correctChoice: 0,
-    questionSi: "Prompt ekak kiyanne mokakda?",
-    optionsSi: ["AI ekata dena instruction ekak ho prashnayak", "Computer part ekak", "Internet cable jathiyak"],
+    questionSi: "Prompt එකක් කියන්නේ මොකක්ද?",
+    optionsSi: ["AI එකකට දෙන උපදෙසක් හෝ ප්‍රශ්නයක්", "Computer එකක කොටසක්", "Internet cable වර්ගයක්"],
   },
   {
     id: "practice-ai-05",
@@ -74,8 +74,8 @@ const practiceQuestions: Question[] = [
     options: ["Yes, AI is always right", "No, check important facts with a trusted source", "Only if it sounds confident"],
     sequence: 5,
     correctChoice: 1,
-    questionSi: "AI dena hema uththarayakma viswasa karanna hondada?",
-    optionsSi: ["Ow, AI hemadama hari", "Na, wedagath dewal trusted source ekakin check karanna", "Confident wage nam witharai"],
+    questionSi: "AI ලබාදෙන හැම පිළිතුරක්ම විශ්වාස කළ යුතුද?",
+    optionsSi: ["ඔව්, AI හැමවිටම නිවැරදියි", "නැහැ, වැදගත් තොරතුරු විශ්වාසදායක source එකකින් පරීක්ෂා කරන්න", "පිළිතුර confident නම් පමණයි"],
   },
   {
     id: "practice-ai-06",
@@ -83,8 +83,8 @@ const practiceQuestions: Question[] = [
     options: ["Ignore the people affected", "Ask who might be missing from the examples and check with a person", "Assume the computer is neutral"],
     sequence: 6,
     correctChoice: 1,
-    questionSi: "AI uththarayak unfair wage penunoth mokakda karanna one?",
-    optionsSi: ["Eken balapana aya gana hithanne nathuwa inna", "Examples walin miss wela athi aya kawda kiyala balala kenekgen check karanna", "Computer eka neutral kiyala hithanna"],
+    questionSi: "AI පිළිතුරක් අසාධාරණයි වගේ පෙනුණොත් කළ යුත්තේ මොකක්ද?",
+    optionsSi: ["එයින් බලපෑමට ලක්වන අය ගැන නොසලකා හැරීම", "උදාහරණවලින් මඟහැරුණු අය කවුද කියා සොයා බලා කෙනෙකුගෙන් තහවුරු කරගැනීම", "Computer එකක් නිසා එය අපක්ෂපාතී යැයි සිතීම"],
   },
 ];
 
@@ -100,9 +100,7 @@ const storyArticles = [
     source: "OpenAI · Science",
     url: "https://openai.com/index/gpt-6-models-demonstrate-intrinsic-protein-design-capabilities/",
     summary: "OpenAI reports lab tests where its models designed protein structures and sequences, with evidence of binding across five targets.",
-    summarySi: "OpenAI kiyanne eya lage models protein wala shape saha sequence design kala kiyala. Lab tests wala targets 5kadi binding evidence hambuna.",
     takeaway: "AI can help researchers explore ideas, but lab experiments are still needed to check whether a design really works.",
-    takeawaySi: "AI ekata researchers lata aluth ideas explore karanna udaw karanna puluwan. Eth design eka hariyata wada karanawada kiyala balanna lab tests thama one.",
   },
   {
     title: "Can AI help scientists identify promising drug candidates?",
@@ -110,9 +108,7 @@ const storyArticles = [
     source: "OpenAI · Research",
     url: "https://openai.com/index/introducing-medchembench/",
     summary: "MedChemBench is a benchmark for testing how well AI models reason about molecules and early-stage drug discovery.",
-    summarySi: "MedChemBench kiyanne molecules saha aluth beheth hoyana mul steps gena AI models hithana hati test karana benchmark ekak.",
     takeaway: "A benchmark is a test set. It helps compare systems, but a high score does not prove a medicine is safe or effective.",
-    takeawaySi: "Benchmark ekak kiyanne test set ekak. Eken systems compare karanna puluwan; high score ekak thibunata behethak safe ho effective kiyala prove wenne na.",
   },
   {
     title: "How OpenAI’s Performance Factory keeps ChatGPT fast",
@@ -120,15 +116,92 @@ const storyArticles = [
     source: "OpenAI · Engineering",
     url: "https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/",
     summary: "OpenAI describes automated workflows that use Codex to find and fix software performance problems.",
-    summarySi: "OpenAI explain karanawa Codex use karana automated workflows walin software slow wenna puluwan than hoyala fix karana hati.",
     takeaway: "AI coding tools can help engineers, while people still review changes and decide what is safe to ship.",
-    takeawaySi: "AI coding tools engineers lata udaw wenawa. Eth changes review karala safe da kiyala final decision eka ganne minissu.",
+  },
+];
+
+const memberPortalCopy = {
+  en: {
+    overview: "Overview", learning: "Learning library", quiz: "Quick quiz", events: "Events",
+    competitions: "Competitions", projects: "Projects & gallery", aiStories: "AI stories",
+    aiDesk: "AI desk", publicSite: "Public website", welcome: "Welcome",
+    welcomeText: "Your space to learn, try new things, and see how you’re progressing with VCKAIA.",
+    totalPoints: "TOTAL POINTS", quizzesPlayed: "QUIZZES PLAYED", leaderboardRank: "LEADERBOARD RANK",
+    featuredLesson: "FEATURED LESSON", videoTitle: "Introduction to Artificial Intelligence",
+    videoDescription: "A beginner-friendly introduction from Grow with Google. Press play when you're ready; the video starts with sound on.",
+    playVideo: "Play lesson with sound", lessonSource: "Grow with Google · YouTube",
+    learningLibrary: "Learning library", learningText: "Free places to keep learning and try AI for yourself.",
+    explore: "Explore", comingUp: "Coming up", noEvents: "No new events have been posted yet.",
+    browseEvents: "Browse events", leaderboard: "Member leaderboard",
+    noScores: "Play a quiz to start your member score.", startQuiz: "Start a quiz",
+    community: "Your VCKAIA community", communityText: "Ask questions, build projects, and take part in challenges with other students.",
+    member: "Member", language: "PORTAL LANGUAGE", role: "ACCOUNT ROLE", space: "YOUR SPACE",
+    pointsDetail: "VCKAIA QUIZ POINTS", quizzesDetail: "ROUNDS COMPLETED", rankDetail: "MEMBER STANDINGS",
+    statsUnavailable: "Quiz stats are temporarily unavailable.",
+  },
+  si: {
+    overview: "දළ විශ්ලේෂණය", learning: "ඉගෙනුම් පුස්තකාලය", quiz: "Quick quiz", events: "Events",
+    competitions: "තරඟ", projects: "Projects සහ gallery", aiStories: "AI ලිපි",
+    aiDesk: "AI සහාය", publicSite: "Public website", welcome: "ආයුබෝවන්",
+    welcomeText: "VCKAIA සමඟ ඉගෙනගන්න, අලුත් දේ අත්හදා බලන්න, සහ ඔබේ දියුණුව බලන්න මෙය ඔබේ ඉඩයි.",
+    totalPoints: "මුළු ලකුණු", quizzesPlayed: "සහභාගී වූ quizzes", leaderboardRank: "Leaderboard ස්ථානය",
+    featuredLesson: "විශේෂ පාඩම", videoTitle: "කෘත්‍රිම බුද්ධිය පිළිබඳ හැඳින්වීම",
+    videoDescription: "Grow with Google වෙතින් ආරම්භකයන් සඳහා සරල පාඩමක්. Play කළ විට ශබ්දය සමඟ video එක ආරම්භ වේ.",
+    playVideo: "ශබ්දය සමඟ පාඩම බලන්න", lessonSource: "Grow with Google · YouTube",
+    learningLibrary: "ඉගෙනුම් පුස්තකාලය", learningText: "නොමිලේ ඉගෙනගන්න සහ AI අත්හදා බලන්න පුළුවන් ස්ථාන.",
+    explore: "විවෘත කරන්න", comingUp: "ඉදිරියේදී", noEvents: "අලුත් Events තවම පළ කර නැහැ.",
+    browseEvents: "Events බලන්න", leaderboard: "සාමාජික Leaderboard",
+    noScores: "ඔබේ ලකුණු එකතු කිරීමට quiz එකකට සහභාගී වන්න.", startQuiz: "Quiz එක අරඹන්න",
+    community: "ඔබේ VCKAIA ප්‍රජාව", communityText: "අනෙකුත් සිසුන් සමඟ ප්‍රශ්න අසන්න, projects හදන්න, සහ තරඟවලට එක්වන්න.",
+    member: "සාමාජික", language: "භාෂාව", role: "ගිණුමේ තනතුර", space: "ඔබේ අවකාශය",
+    pointsDetail: "VCKAIA Quiz ලකුණු", quizzesDetail: "අවසන් කළ Quiz", rankDetail: "සාමාජික Leaderboard",
+    statsUnavailable: "Quiz දත්ත තාවකාලිකව ලබාගත නොහැක.",
+  },
+} as const;
+
+const memberTutorials = [
+  {
+    title: "Teachable Machine",
+    source: "Google · Hands-on",
+    description: "Train a simple image, sound, or pose model in your browser—no coding needed.",
+    descriptionSi: "Code නොලියා browser එකෙන් image, sound, හෝ pose model එකක් හදා පුහුණු කරන්න.",
+    href: "https://teachablemachine.withgoogle.com/",
+  },
+  {
+    title: "Elements of AI",
+    source: "University of Helsinki · Free course",
+    description: "A friendly course that explains what AI can and cannot do.",
+    descriptionSi: "AI එකකට කළ හැකි සහ කළ නොහැකි දේ සරලව පැහැදිලි කරන නොමිලේ course එකක්.",
+    href: "https://www.elementsofai.com/",
+  },
+  {
+    title: "AI for Beginners",
+    source: "Microsoft · Open course",
+    description: "Short lessons and practical activities for learning AI step by step.",
+    descriptionSi: "AI පියවරෙන් පියවර ඉගෙනගන්න කෙටි පාඩම් සහ practical activities.",
+    href: "https://github.com/microsoft/AI-For-Beginners",
   },
 ];
 
 function formatDate(value: string) {
   const date = new Date(value);
   return Number.isNaN(date.valueOf()) ? "Date to be announced" : date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+
+function authErrorMessage(error: unknown) {
+  const code = error instanceof Error && "code" in error ? String(error.code) : "";
+  if (code === "auth/unauthorized-domain") {
+    return `Google sign-in is blocked for ${window.location.hostname}. In Firebase Console, open Authentication → Settings → Authorized domains and add this exact hostname.`;
+  }
+  if (code === "auth/operation-not-allowed") return "Google sign-in is turned off for this Firebase project. Enable the Google provider under Firebase Authentication → Sign-in method.";
+  if (code === "auth/invalid-oauth-client-id" || code === "auth/operation-not-supported-in-this-environment") return "Google sign-in is not configured for this site yet. Check the Google provider and OAuth client in Firebase Authentication.";
+  if (code === "auth/popup-closed-by-user") return "The Google sign-in window was closed. Choose Continue with Google to try again.";
+  if (code === "auth/cancelled-popup-request") return "A Google sign-in window is already open. Finish that window before starting another.";
+  if (code === "auth/network-request-failed") return "The sign-in connection failed. Check your internet connection and try again.";
+  if (code === "auth/account-exists-with-different-credential") return "An account already uses this email with another sign-in method. Sign in with that method first.";
+  if (code === "auth/invalid-api-key") return "The Firebase web configuration is invalid. The site owner needs to check the Firebase environment variables.";
+  if (code === "permission-denied" || code === "firestore/permission-denied") return "Google connected, but Firebase could not create or read your member profile. The site owner needs to check the deployed Firestore rules.";
+  return error instanceof Error ? error.message : "An unexpected sign-in error occurred. Please try again.";
 }
 
 function App() {
@@ -138,7 +211,9 @@ function App() {
   const [toast, setToast] = useState<Toast | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-  const [language, setLanguage] = useState<"en" | "si">(() => window.localStorage.getItem("vckaia-language") === "si" ? "si" : "en");
+  const [quizLanguage, setQuizLanguage] = useState<"en" | "si">(() => window.localStorage.getItem("vckaia-quiz-language") === "si" ? "si" : "en");
+  const [portalLanguage, setPortalLanguage] = useState<"en" | "si">(() => window.localStorage.getItem("vckaia-portal-language") === "si" ? "si" : "en");
+  const [tutorialVideoPlaying, setTutorialVideoPlaying] = useState(false);
   const [featureErrors, setFeatureErrors] = useState<string[]>([]);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -174,12 +249,8 @@ function App() {
   const canManage = Boolean(profile && ["owner", "admin", "editor"].includes(profile.role));
   const canManageUsers = profile?.role === "owner";
   const canManageCompetitions = Boolean(profile && ["owner", "admin"].includes(profile.role));
-  const isSinglish = language === "si";
-  const localized = (english: string, singlish: string) => isSinglish ? singlish : english;
-  const navLabels: Record<string, string> = isSinglish ? {
-    events: "Events", competitions: "Tharagawal", quiz: "Quick quiz",
-    "ai-stories": "AI kathandara", showcase: "Projects", about: "Apigana", "ai-desk": "AI help",
-  } : {};
+  const isSinhalaQuiz = quizLanguage === "si";
+  const isSinhalaPortal = portalLanguage === "si";
   const memberRank = memberStats
     ? leaderboard.findIndex((entry) => entry.display_name === memberStats.display_name && entry.total_score === memberStats.total_score) + 1
     : 0;
@@ -203,8 +274,12 @@ function App() {
   }, [accountMenuOpen]);
 
   useEffect(() => {
-    window.localStorage.setItem("vckaia-language", language);
-  }, [language]);
+    window.localStorage.setItem("vckaia-quiz-language", quizLanguage);
+  }, [quizLanguage]);
+
+  useEffect(() => {
+    window.localStorage.setItem("vckaia-portal-language", portalLanguage);
+  }, [portalLanguage]);
 
   const notify = useCallback((message: string, tone: Toast["tone"] = "success") => {
     setToast({ message, tone });
@@ -267,7 +342,7 @@ function App() {
     void completeGoogleRedirect().then((completed) => {
       if (active && completed) notify("Welcome to VCKAIA.");
     }).catch((error: unknown) => {
-      if (active) notify(`Google sign-in failed: ${error instanceof Error ? error.message : "Unknown Firebase error"}`, "error");
+      if (active) notify(`Google sign-in failed: ${authErrorMessage(error)}`, "error");
     });
     return () => {
       active = false;
@@ -291,15 +366,13 @@ function App() {
       if (active) setMemberStats(stats);
     }).catch((error: unknown) => {
       if (active) {
-        const message = error instanceof Error ? error.message : "Unknown Firebase error";
-        setMemberStatsError(message);
-        notify(`Your quiz stats could not be loaded: ${message}`, "error");
+        setMemberStatsError(authErrorMessage(error));
       }
     }).finally(() => {
       if (active) setMemberStatsLoading(false);
     });
     return () => { active = false; };
-  }, [profile, notify]);
+  }, [profile]);
 
   const answerQuestion = () => {
     if (quizChoice === null) return;
@@ -374,13 +447,9 @@ function App() {
           <span className="brand-sub">VIDYARTHA COLLEGE<br />AI ASSOCIATION</span>
         </a>
         <nav className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation">
-          {navItems.map(([label, slug]) => <a className={currentPage === slug ? "active" : ""} key={slug} href={pagePath(slug)} onClick={() => setMenuOpen(false)}>{slug === "ai-desk" && <Sparkles size={14} />}{navLabels[slug] ?? label}</a>)}
+          {navItems.map(([label, slug]) => <a className={currentPage === slug ? "active" : ""} key={slug} href={pagePath(slug)} onClick={() => setMenuOpen(false)}>{slug === "ai-desk" && <Sparkles size={14} />}{label}</a>)}
         </nav>
         <div className="top-actions">
-          <div className="language-toggle" role="group" aria-label="Choose language">
-            <button type="button" aria-label="English" aria-pressed={!isSinglish} className={!isSinglish ? "active" : ""} onClick={() => setLanguage("en")}>EN</button>
-            <button type="button" aria-label="Singlish" aria-pressed={isSinglish} className={isSinglish ? "active" : ""} onClick={() => setLanguage("si")}>SI</button>
-          </div>
           {profile ? (
             <div className="account-menu" ref={accountMenuRef}>
               <button
@@ -394,13 +463,13 @@ function App() {
               </button>
               {accountMenuOpen && <div className="account-menu-options" id="account-menu-options">
                 <div className="account-menu-name">{profile.display_name}</div>
-                <a href={profilePath} onClick={() => setAccountMenuOpen(false)}>My profile <ArrowUpRight size={14} /></a>
+                <a href={profilePath} onClick={() => setAccountMenuOpen(false)}>Member portal <ArrowUpRight size={14} /></a>
                 {canManage && <a href={adminPath} onClick={() => setAccountMenuOpen(false)}>Admin dashboard <ArrowUpRight size={14} /></a>}
                 <button type="button" onClick={() => { setAccountMenuOpen(false); void handleSignOut(notify, setProfile); }}>Sign out</button>
               </div>}
             </div>
           ) : (
-            <button className="button button-outline button-small" onClick={() => setModal("auth")} disabled={authLoading}>{localized("Member login", "Member login")} <ArrowUpRight size={14} /></button>
+            <button className="button button-outline button-small" onClick={() => setModal("auth")} disabled={authLoading}>Member login <ArrowUpRight size={14} /></button>
           )}
           <button className="mobile-menu" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
@@ -458,7 +527,7 @@ function App() {
               };
               return <a className="category-card" href={pagePath(slug)} key={slug}>
                 <span className="category-number">{String(index + 1).padStart(2, "0")}</span>
-                <span className="category-label">{navLabels[slug] ?? label}</span>
+                <span className="category-label">{label}</span>
                 <span className="category-description">{details[slug][0]}</span>
                 <span className="category-action">{details[slug][1]} <ArrowUpRight size={14} /></span>
               </a>;
@@ -504,34 +573,38 @@ function App() {
           <div className="page-kicker"><Sparkles size={18} /> VCKAIA / AI STORIES</div>
           <h1>AI, explained<br /><span>without the hype.</span></h1>
           <p>Short reading notes for students: what the announcement says, why it matters, and what it does not prove. Every story links to its original source.</p>
-          <div className="stories-note">{localized("Independent student-friendly summaries · Sources: official OpenAI newsroom · Dates shown as published by the source", "Student-friendly summaries · Sources: official OpenAI newsroom · Dates are from the source")}</div>
+          <div className="stories-note">Independent student-friendly summaries · Sources: official OpenAI newsroom · Dates shown as published by the source</div>
           <div className="story-grid">{storyArticles.map((article) => <article className="story-card" key={article.url}>
             <div className="story-meta"><span>{article.source}</span><time>{article.date}</time></div>
             <h2>{article.title}</h2>
-            <div className="story-section"><span>THE STORY</span><p>{localized(article.summary, article.summarySi)}</p></div>
-            <div className="story-takeaway"><strong>Why it matters</strong><p>{localized(article.takeaway, article.takeawaySi)}</p></div>
+            <div className="story-section"><span>THE STORY</span><p>{article.summary}</p></div>
+            <div className="story-takeaway"><strong>Why it matters</strong><p>{article.takeaway}</p></div>
             <a className="button button-outline button-small story-source" href={article.url} target="_blank" rel="noopener noreferrer">Read the original source <ArrowUpRight size={14} /></a>
           </article>)}</div>
-          <p className="stories-disclaimer">{localized("These are original summaries, not the articles themselves. AI research claims should be checked against the linked source and, where relevant, independent evidence.", "Me summaries original articles newei. AI research claims linked source eken, awashya nam independent evidence walin check karanna.")}</p>
-          <p className="stories-disclaimer">{localized("The language switch translates quiz content and story summaries; other site content is currently in English.", "Language switch eken quiz content saha story summaries Singlish walata maru wenawa. Anith site content danata English walin.")}</p>
+          <p className="stories-disclaimer">These are original summaries, not the articles themselves. AI research claims should be checked against the linked source and, where relevant, independent evidence.</p>
         </section>}
 
         {currentPage === "quiz" && <section className="section quiz-section" id="quiz">
           <div className="section-heading quiz-heading">
-            <div><div className="eyebrow">02 / THINK ON YOUR FEET</div><h2>{localized("A little ", "Podiyak ")}<span>{localized("brain fuel.", "AI danuma!")}</span></h2><p>{localized(`${questions.length} questions. No pressure. Just a quick spark of AI know-how.`, `Prashna ${questions.length}k. Bayawenna epa—AI gana podi knowledge round ekak.`)}</p></div>
+            <div><div className="eyebrow">02 / THINK ON YOUR FEET</div><h2>A little <span>brain fuel.</span></h2><p>{questions.length} questions. No pressure. Just a quick spark of AI know-how.</p></div>
             <div className="quiz-badge"><Zap size={16} /> QUICK QUIZ / {String(questions.length).padStart(2, "0")}</div>
           </div>
-          {isPracticeQuiz && <div className="profile-notice quiz-practice-notice">{localized("Practice round: try the quiz now. Practice scores are not saved to the member leaderboard.", "Practice round ekak: danma quiz eka karanna. Me score eka member leaderboard ekata save wenne na.")}</div>}
-          {featureErrors.some((error) => error.startsWith("quick quiz:")) && <div className="profile-notice quiz-practice-notice">{localized("The live quiz service is unavailable, so this page is using the local practice set.", "Live quiz service eka danata wada karanne na, e nisa me page eke practice questions pennanawa.")}</div>}
-          {isSinglish && !isPracticeQuiz && <div className="profile-notice quiz-practice-notice">Singlish questions are shown when editors add them. Questions without a translation stay in English.</div>}
+          <div className="quiz-language-control" role="group" aria-label="Quiz question language">
+            <span>QUESTION LANGUAGE</span>
+            <button type="button" aria-pressed={!isSinhalaQuiz} className={!isSinhalaQuiz ? "active" : ""} onClick={() => setQuizLanguage("en")}>English</button>
+            <button type="button" aria-label="සිංහල" aria-pressed={isSinhalaQuiz} className={isSinhalaQuiz ? "active" : ""} onClick={() => setQuizLanguage("si")}>සිංහල</button>
+          </div>
+          {isPracticeQuiz && <div className="profile-notice quiz-practice-notice">Practice round: try the quiz now. Practice scores are not saved to the member leaderboard.</div>}
+          {featureErrors.some((error) => error.startsWith("quick quiz:")) && <div className="profile-notice quiz-practice-notice">The live quiz service is unavailable, so this page is using the local practice set.</div>}
+          {isSinhalaQuiz && !isPracticeQuiz && <div className="profile-notice quiz-practice-notice">Only quiz questions and answer choices change language. Questions without a Sinhala version stay in English.</div>}
           <div className="quiz-layout">
             <div className="quiz-card">
               {questions.length === 0 ? <EmptyState loading={dataLoading} icon={<Zap />} title="A new quick quiz is on the way." text="The association team is preparing the next questions." /> : !quizDone ? <>
-                  <div className="quiz-progress"><span>{localized("QUESTION", "PRASHNAWA")} {String(quizIndex + 1).padStart(2, "0")} <i>/ {String(questions.length).padStart(2, "0")}</i></span><div><span style={{ width: `${((quizIndex + 1) / questions.length) * 100}%` }} /></div><span>{questions.length} Qs</span></div>
-                  <h3>{isSinglish ? questions[quizIndex].questionSi ?? questions[quizIndex].question : questions[quizIndex].question}</h3>
-                  <div className="quiz-options">{questions[quizIndex].options.map((option, i) => <button key={option} className={`quiz-option ${quizChoice === i ? "selected" : ""}`} onClick={() => setQuizChoice(i)}><span className="option-letter">{String.fromCharCode(65 + i)}</span>{isSinglish ? questions[quizIndex].optionsSi?.[i] ?? option : option}<span className="option-check">{quizChoice === i && <Check size={16} />}</span></button>)}</div>
-                  <button className="button button-lime quiz-next" disabled={quizChoice === null || quizSaving} onClick={answerQuestion}>{quizIndex === questions.length - 1 ? localized("See my score", "Score eka balanna") : localized("Lock it in", "Select karanna")} <ArrowRight size={16} /></button>
-                </> : <div className="quiz-result"><div className="result-mark">{quizScore === null ? "—" : `${quizScore}/${questions.length}`}</div><div><div className="eyebrow">{localized("THAT’S A WRAP", "Quiz eka iwara una")}</div><h3>{quizScore === null ? localized("Answers checked.", "Answers check kala.") : quizScore === questions.length ? localized("Brilliantly done.", "Supiri! Hariyata kala.") : quizScore > 0 ? localized("Good thinking.", "Hondata hithuwa.") : localized("Curiosity counts.", "Curious wena eka thamai wedagath.")}</h3><p>{quizSaving ? localized("Checking your answers…", "Answers check karanawa…") : quizScore === null ? localized("Your score could not be checked. Try again once the quiz service is available.", "Score eka check karanna bari una. Quiz service eka awama aye try karanna.") : isPracticeQuiz ? localized("Practice score only—this round does not affect member standings.", "Practice score ekak witharai—member leaderboard ekata meka add wenne na.") : profile ? localized("Your score is on the member leaderboard.", "Oyage score eka member leaderboard eke thiyenawa.") : localized("Nice try! Sign in as a member to save your score to the leaderboard.", "Hondai! Score eka save karanna member kenek widihata sign in wenna.")}</p>{!profile && quizScore !== null && !isPracticeQuiz && <button className="text-link" onClick={() => setModal("auth")}>{localized("Member sign in", "Member sign in")} <ArrowUpRight size={14} /></button>}</div><button className="button button-outline button-small" onClick={resetQuiz}>{localized("Try again", "Aye try karanna")}</button></div>}
+                  <div className="quiz-progress"><span>QUESTION {String(quizIndex + 1).padStart(2, "0")} <i>/ {String(questions.length).padStart(2, "0")}</i></span><div><span style={{ width: `${((quizIndex + 1) / questions.length) * 100}%` }} /></div><span>{questions.length} Qs</span></div>
+                  <h3>{isSinhalaQuiz ? questions[quizIndex].questionSi ?? questions[quizIndex].question : questions[quizIndex].question}</h3>
+                  <div className="quiz-options">{questions[quizIndex].options.map((option, i) => <button key={option} className={`quiz-option ${quizChoice === i ? "selected" : ""}`} onClick={() => setQuizChoice(i)}><span className="option-letter">{String.fromCharCode(65 + i)}</span>{isSinhalaQuiz ? questions[quizIndex].optionsSi?.[i] ?? option : option}<span className="option-check">{quizChoice === i && <Check size={16} />}</span></button>)}</div>
+                  <button className="button button-lime quiz-next" disabled={quizChoice === null || quizSaving} onClick={answerQuestion}>{quizIndex === questions.length - 1 ? "See my score" : "Lock it in"} <ArrowRight size={16} /></button>
+                </> : <div className="quiz-result"><div className="result-mark">{quizScore === null ? "—" : `${quizScore}/${questions.length}`}</div><div><div className="eyebrow">THAT’S A WRAP</div><h3>{quizScore === null ? "Answers checked." : quizScore === questions.length ? "Brilliantly done." : quizScore > 0 ? "Good thinking." : "Curiosity counts."}</h3><p>{quizSaving ? "Checking your answers…" : quizScore === null ? "Your score could not be checked. Try again once the quiz service is available." : isPracticeQuiz ? "Practice score only—this round does not affect member standings." : profile ? "Your score is on the member leaderboard." : "Nice try! Sign in as a member to save your score to the leaderboard."}</p>{!profile && quizScore !== null && !isPracticeQuiz && <button className="text-link" onClick={() => setModal("auth")}>Member sign in <ArrowUpRight size={14} /></button>}</div><button className="button button-outline button-small" onClick={resetQuiz}>Try again</button></div>}
             </div>
             <aside className="leaderboard-card">
               <div className="leaderboard-title"><div><Trophy size={17} /><span>MEMBER LEADERBOARD</span></div><span className="live-pill">LIVE</span></div>
@@ -575,35 +648,96 @@ function App() {
           <button className="button button-lime" onClick={() => profile ? setModal("assistant") : setModal("auth")}>{profile ? "Open the AI desk" : "Member sign in"} <ArrowRight size={16} /></button>
         </section>}
 
-        {currentPage === "profile" && <section className="section page-content profile-page">
+        {currentPage === "profile" && (!profile ? <section className="section page-content profile-page">
           <div className="page-kicker"><CircleUserRound size={18} /> MEMBER / PROFILE</div>
           <h1>Your place in<br /><span>the community.</span></h1>
-          {!profile ? <div className="profile-panel">
-            <h2>{authLoading ? "Loading your member profile…" : isFirebaseConfigured ? "Sign in to see your stats." : "Member stats are not connected yet."}</h2>
-            <p>{isFirebaseConfigured ? "Your quiz scores and member profile will appear here after you sign in." : "Connect Firebase to enable member accounts and load live quiz stats."}</p>
+          <div className="profile-panel member-login-panel">
+            <h2>{authLoading ? "Loading your member portal…" : isFirebaseConfigured ? "Sign in to open your member portal." : "Member accounts are not connected yet."}</h2>
+            <p>{isFirebaseConfigured ? "Your learning dashboard, quiz stats, and VCKAIA links will be ready after you sign in." : "The site team needs to finish Firebase Authentication setup before member sign-in is available."}</p>
             {isFirebaseConfigured && !authLoading && <button className="button button-lime" onClick={() => setModal("auth")}>Member sign in <ArrowRight size={16} /></button>}
-          </div> : <div className="profile-grid">
-            <section className="profile-panel">
-              <div className="eyebrow">MEMBER ACCOUNT</div><h2>{profile.display_name}</h2><p>VCKAIA {profile.role} · Your member account is active.</p>
-              <a className="text-link" href={pagePath("quiz")}>Play a quick quiz <ArrowUpRight size={14} /></a>
-            </section>
-            <section className="profile-panel">
-              <div className="eyebrow">QUIZ STATS</div>
-              <div className="profile-stats">
-                <div><strong>{memberStatsLoading ? "…" : memberStats?.total_score ?? 0}</strong><span>TOTAL POINTS</span></div>
-                <div><strong>{memberStatsLoading ? "…" : memberStats?.attempts ?? 0}</strong><span>QUIZZES PLAYED</span></div>
-                <div><strong>{memberStatsLoading ? "…" : memberRank ? `#${memberRank}` : memberStats && leaderboard.length ? ">10" : "—"}</strong><span>TOP 10 RANK</span></div>
+          </div>
+        </section> : <section className="member-portal">
+          {(() => {
+            const copy = memberPortalCopy[portalLanguage];
+            return <>
+              <aside className="member-portal-sidebar">
+                <a className="member-portal-brand" href={basePath}><span className="brand-mark"><Command size={19} /></span><span className="brand-word">VCK<span>AI</span>A</span><small>MEMBER PORTAL</small></a>
+                <div className="member-portal-nav-label">{copy.space}</div>
+                <nav aria-label="Member portal">
+                  <a className="active" href="#portal-overview"><LayoutDashboard size={17} />{copy.overview}</a>
+                  <a href="#portal-learning"><BookOpen size={17} />{copy.learning}</a>
+                  <a href={pagePath("quiz")}><Zap size={17} />{copy.quiz}</a>
+                  <a href={pagePath("events")}><CalendarDays size={17} />{copy.events}</a>
+                  <a href={pagePath("competitions")}><Trophy size={17} />{copy.competitions}</a>
+                  <a href={pagePath("showcase")}><Users size={17} />{copy.projects}</a>
+                  <a href={pagePath("ai-stories")}><Newspaper size={17} />{copy.aiStories}</a>
+                  <a href={pagePath("ai-desk")}><Sparkles size={17} />{copy.aiDesk}</a>
+                  {canManage && <a href={adminPath}><Shield size={17} />Admin dashboard</a>}
+                </nav>
+                <a className="member-portal-public-link" href={basePath}><ArrowUpRight size={15} />{copy.publicSite}</a>
+                <div className="member-portal-account">
+                  <span className="avatar">{profile.display_name.slice(0, 1).toUpperCase()}</span>
+                  <span><strong>{profile.display_name}</strong><small>{copy.member} · {profile.role}</small></span>
+                  <button type="button" aria-label="Sign out" title="Sign out" onClick={() => void handleSignOut(notify, setProfile)}><X size={15} /></button>
+                </div>
+              </aside>
+              <div className="member-portal-main" id="portal-overview">
+                <header className="member-portal-heading">
+                  <div><div className="eyebrow">VCKAIA / MEMBER PORTAL</div><h1>{copy.welcome}, {profile.display_name.split(" ")[0]}</h1><p>{copy.welcomeText}</p></div>
+                  <div className="portal-language-picker" role="group" aria-label={copy.language}>
+                    <span>{copy.language}</span>
+                    <button type="button" aria-pressed={portalLanguage === "en"} className={portalLanguage === "en" ? "active" : ""} onClick={() => setPortalLanguage("en")}>EN</button>
+                    <button type="button" aria-label="සිංහල" aria-pressed={portalLanguage === "si"} className={portalLanguage === "si" ? "active" : ""} onClick={() => setPortalLanguage("si")}>සිංහල</button>
+                  </div>
+                </header>
+                <div className="member-portal-stats">
+                  <article><span>{copy.totalPoints}</span><strong>{memberStatsLoading ? "…" : memberStats?.total_score ?? "—"}</strong><small>{copy.pointsDetail}</small></article>
+                  <article><span>{copy.quizzesPlayed}</span><strong>{memberStatsLoading ? "…" : memberStats?.attempts ?? "—"}</strong><small>{copy.quizzesDetail}</small></article>
+                  <article><span>{copy.leaderboardRank}</span><strong>{memberStatsLoading ? "…" : memberRank ? `#${memberRank}` : memberStats && leaderboard.length ? ">10" : "—"}</strong><small>{copy.rankDetail}</small></article>
+                </div>
+                {memberStatsError && <div className="profile-notice">{isSinhalaPortal ? `${copy.statsUnavailable} (${memberStatsError})` : `Your quiz stats are unavailable: ${memberStatsError}`}</div>}
+                {!memberStatsLoading && !memberStats && !memberStatsError && <div className="profile-notice">{isSinhalaPortal ? "Live Quiz එකක් සම්පූර්ණ කළ පසු ඔබේ ලකුණු මෙතැන පෙන්වයි. Practice Quiz ලකුණු Leaderboard එකට එකතු නොවේ." : "Your saved quiz stats will appear here after you complete a live quiz. Practice rounds are not added to member standings."}</div>}
+                <div className="member-portal-main-grid">
+                  <section className="member-portal-panel member-video-panel">
+                    <div className="member-portal-panel-heading"><div><span className="eyebrow">{copy.featuredLesson}</span><h2>{copy.videoTitle}</h2></div><span className="lesson-source">{copy.lessonSource}</span></div>
+                    <div className="member-video-frame">
+                      {tutorialVideoPlaying ? <iframe src="https://www.youtube-nocookie.com/embed/bknUn7yMwNI?autoplay=1&mute=0&rel=0&modestbranding=1" title="Introduction to Artificial Intelligence (AI) | Google AI Essentials" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /> : <button className="member-video-launch" type="button" onClick={() => setTutorialVideoPlaying(true)} aria-label={copy.playVideo}>
+                        <img src="https://i.ytimg.com/vi/bknUn7yMwNI/hqdefault.jpg" alt="Preview: Introduction to Artificial Intelligence by Grow with Google" loading="lazy" />
+                        <span className="member-video-play"><Play size={25} fill="currentColor" /></span>
+                        <span className="member-video-sound">{copy.playVideo}</span>
+                      </button>}
+                    </div>
+                    <p className="member-video-description">{copy.videoDescription}</p>
+                  </section>
+                  <section className="member-portal-panel member-events-panel">
+                    <div className="member-portal-panel-heading"><div><span className="eyebrow">{copy.comingUp}</span><h2>{copy.events}</h2></div><CalendarDays size={18} /></div>
+                    {events.length ? <div className="member-upcoming-list">{events.slice(0, 3).map((event) => <article key={event.id}><time>{formatDate(event.starts_at)}</time><strong>{event.title}</strong><span>{event.location}</span></article>)}</div> : <p className="member-portal-empty">{copy.noEvents}</p>}
+                    <a className="member-portal-text-link" href={pagePath("events")}>{copy.browseEvents}<ArrowRight size={15} /></a>
+                  </section>
+                </div>
+                <section className="member-portal-panel member-learning-panel" id="portal-learning">
+                  <div className="member-portal-panel-heading"><div><span className="eyebrow">{copy.learningLibrary}</span><h2>{copy.community}</h2><p>{copy.learningText}</p></div><BookOpen size={20} /></div>
+                  <div className="member-tutorial-grid">{memberTutorials.map((tutorial) => <article key={tutorial.href}>
+                    <div className="tutorial-icon"><BookOpen size={18} /></div><span className="tutorial-source">{tutorial.source}</span><h3>{tutorial.title}</h3>
+                    <p>{portalLanguage === "si" ? tutorial.descriptionSi : tutorial.description}</p>
+                    <a href={tutorial.href} target="_blank" rel="noopener noreferrer">{copy.explore}<ExternalLink size={13} /></a>
+                  </article>)}</div>
+                </section>
+                <div className="member-portal-bottom-grid">
+                  <section className="member-portal-panel">
+                    <div className="member-portal-panel-heading"><div><span className="eyebrow">VCKAIA / PEOPLE</span><h2>{copy.leaderboard}</h2></div><Trophy size={19} /></div>
+                    {leaderboard.length ? <ol className="leaderboard-list">{leaderboard.slice(0, 5).map((entry, index) => <li className={entry.display_name === profile.display_name ? "leaderboard-self" : ""} key={`${entry.display_name}-${index}`}><span className={`rank rank-${index + 1}`}>{String(index + 1).padStart(2, "0")}</span><span className="leader-name">{entry.display_name}</span><span className="leader-points">{entry.total_score} <small>PTS</small></span></li>)}</ol> : <p className="member-portal-empty">{copy.noScores}</p>}
+                    <a className="member-portal-text-link" href={pagePath("quiz")}>{copy.startQuiz}<ArrowRight size={15} /></a>
+                  </section>
+                  <section className="member-portal-panel member-community-card">
+                    <div className="tutorial-icon"><MessageCircle size={19} /></div><span className="eyebrow">{copy.community}</span><h2>{copy.communityText}</h2>
+                    <div className="member-community-links"><a href={pagePath("competitions")}><Trophy size={15} />{copy.competitions}</a><a href={pagePath("showcase")}><Users size={15} />{copy.projects}</a><a href={pagePath("ai-desk")}><Sparkles size={15} />{copy.aiDesk}</a></div>
+                  </section>
+                </div>
               </div>
-              {!isFirebaseConfigured && <p className="profile-notice">Connect Firebase to load your live quiz stats.</p>}
-              {memberStatsError && <p className="profile-notice">Your quiz stats are unavailable: {memberStatsError}</p>}
-              {isFirebaseConfigured && !memberStats && !memberStatsLoading && !memberStatsError && <p className="profile-notice">No saved quiz scores yet—play a round to get on the board.</p>}
-            </section>
-            <section className="profile-panel panel-full">
-              <div className="leaderboard-title"><div><Trophy size={17} /><span>MEMBER LEADERBOARD</span></div><a className="text-link" href={pagePath("quiz")}>Play a quiz <ArrowUpRight size={14} /></a></div>
-              {leaderboard.length ? <ol className="leaderboard-list">{leaderboard.slice(0, 10).map((entry, index) => <li className={entry.display_name === profile.display_name && entry.total_score === memberStats?.total_score ? "leaderboard-self" : ""} key={`${entry.display_name}-${index}`}><span className={`rank rank-${index + 1}`}>{String(index + 1).padStart(2, "0")}</span><span className="leader-name">{entry.display_name}</span><span className="leader-points">{entry.total_score} <small>PTS</small></span></li>)}</ol> : <p className="profile-notice">Leaderboard scores appear after the quiz service is deployed and members play.</p>}
-            </section>
-          </div>}
-        </section>}
+            </>;
+          })()}
+        </section>)}
 
         <footer className="footer"><a className="brand footer-brand" href={pagePath("home")}><span className="brand-mark"><Command size={17} /></span><span className="brand-word">VCK<span>AI</span>A</span></a><span>MADE WITH QUESTIONS AT VIDYARTHA COLLEGE.</span>{canManage && <a className="footer-admin-link" href={adminPath}>Admin dashboard</a>}<span>© {new Date().getFullYear()} VCKAIA</span></footer>
       </main>
@@ -675,10 +809,12 @@ function AuthModal({ onClose, notify }: { onClose: () => void; notify: (message:
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [authError, setAuthError] = useState("");
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
+    setAuthError("");
     try {
       if (mode === "signup") await registerWithEmail(email, password, name);
       else await signInWithEmail(email, password);
@@ -699,39 +835,30 @@ function AuthModal({ onClose, notify }: { onClose: () => void; notify: (message:
                 : code === "auth/too-many-requests"
                   ? "Too many attempts. Wait a little and try again."
                   : error instanceof Error ? error.message : "Unknown Firebase error";
-      notify(`Sign-in failed: ${message}`, "error");
+      setAuthError(`Sign-in failed: ${message}`);
     } finally { setBusy(false); }
   };
 
   const signInWithGoogle = async () => {
     setBusy(true);
+    setAuthError("");
     try {
       const method = await firebaseSignInWithGoogle();
       if (method === "redirect") {
-        notify("Google sign-in is continuing in this tab.");
+        setAuthError("");
       } else {
-        notify("Welcome to VCKAIA.");
         onClose();
       }
     } catch (error) {
-      const code = error instanceof Error && "code" in error ? String(error.code) : "";
-      const message = code === "auth/unauthorized-domain"
-        ? `This site is not authorized for sign-in yet. Add ${window.location.hostname} in Firebase Authentication → Settings → Authorized domains.`
-        : code === "auth/operation-not-allowed"
-          ? "Google sign-in is not enabled. Turn on the Google provider in Firebase Authentication."
-          : code === "auth/popup-closed-by-user"
-            ? "The Google sign-in window was closed before you finished."
-            : code === "auth/cancelled-popup-request"
-              ? "A Google sign-in window is already open. Finish that one first."
-          : error instanceof Error ? error.message : "Unknown Firebase error";
-      notify(`Google sign-in failed: ${message}`, "error");
+      setAuthError(`Google sign-in failed: ${authErrorMessage(error)}`);
     } finally { setBusy(false); }
   };
 
   return <ModalFrame onClose={onClose} label="Member sign in">
     <div className="modal-eyebrow"><CircleUserRound size={15} /> VCKAIA MEMBER ACCESS</div><h2>{mode === "signin" ? "Good to have you back." : "Curiosity starts here."}</h2><p className="modal-intro">{mode === "signin" ? "Sign in to save your quiz scores and share what you're making." : "Join the association to share projects, save scores, and learn together."}</p>
     {!isFirebaseConfigured && <ConfigHint text="Member accounts are unavailable until the site team configures Firebase. You can still try the guest quiz." />}
-    <button className="google-button" disabled={busy || !isFirebaseConfigured} onClick={() => void signInWithGoogle()}><GoogleMark /> Continue with Google</button>
+    {authError && <p className="auth-error-banner" role="alert">{authError}</p>}
+    <button className="google-button" disabled={busy || !isFirebaseConfigured} onClick={() => void signInWithGoogle()}><GoogleMark /> {busy ? "Connecting to Google…" : "Continue with Google"}</button>
     <div className="auth-divider"><span /> OR WITH EMAIL <span /></div>
     <form className="form-stack" onSubmit={(event) => void handleSubmit(event)}>
       {mode === "signup" && <label>Display name<input value={name} onChange={(event) => setName(event.target.value)} minLength={2} maxLength={60} required placeholder="What should we call you?" autoComplete="name" disabled={!isFirebaseConfigured} /></label>}
@@ -739,7 +866,7 @@ function AuthModal({ onClose, notify }: { onClose: () => void; notify: (message:
       <label>Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={8} required placeholder="At least 8 characters" autoComplete={mode === "signup" ? "new-password" : "current-password"} disabled={!isFirebaseConfigured} /></label>
       <button className="button button-lime full-width" type="submit" disabled={busy || !isFirebaseConfigured}>{busy ? "One moment…" : mode === "signin" ? "Sign in" : "Create member account"} <ArrowRight size={15} /></button>
     </form>
-    <div className="auth-switch">{mode === "signin" ? "New around here?" : "Already a member?"}<button onClick={() => setMode(mode === "signin" ? "signup" : "signin")}>{mode === "signin" ? "Join VCKAIA" : "Sign in"}</button></div>
+    <div className="auth-switch">{mode === "signin" ? "New around here?" : "Already a member?"}<button onClick={() => { setAuthError(""); setMode(mode === "signin" ? "signup" : "signin"); }}>{mode === "signin" ? "Join VCKAIA" : "Sign in"}</button></div>
     <p className="form-footnote">All new accounts join as members. Admin and editor access is managed by an existing owner.</p>
   </ModalFrame>;
 }
@@ -1040,7 +1167,7 @@ function AdminPortal({ profile, authLoading, canManage, canManageCompetitions, c
       return;
     }
     if (parsedQuestionChoicesSi.length > 0 && parsedQuestionChoicesSi.length !== choices.length) {
-      notify("Add one Singlish answer choice for each English answer, in the same order.", "error");
+      notify("Add one Sinhala answer choice for each English answer, in the same order.", "error");
       return;
     }
     const question = {
@@ -1147,7 +1274,7 @@ function AdminPortal({ profile, authLoading, canManage, canManageCompetitions, c
         {!loading && tab === "events" && <div className="admin-content-grid"><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">CREATE ANNOUNCEMENT</span><h2>Put it on the calendar.</h2></div></div><form className="form-stack admin-form" onSubmit={(event) => void createEvent(event)}><label>Event title<input value={eventTitle} onChange={(event) => setEventTitle(event.target.value)} maxLength={120} required placeholder="e.g. Build your first chatbot" /></label><label>Short description<textarea rows={3} value={eventSummary} onChange={(event) => setEventSummary(event.target.value)} maxLength={500} required placeholder="What will students learn or do?" /></label><div className="form-row"><label>When<input type="datetime-local" value={eventDate} onChange={(event) => setEventDate(event.target.value)} required /></label><label>Where<input value={eventLocation} onChange={(event) => setEventLocation(event.target.value)} maxLength={120} placeholder="Room or meeting link" /></label></div><button className="button button-lime" type="submit">Create event draft <Plus size={15} /></button></form></section><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">EVENT BOARD</span><h2>Drafts and published.</h2></div><span className="count-pill">{adminEvents.length}</span></div><div className="admin-record-list">{adminEvents.length ? adminEvents.map((item) => <div className="admin-record" key={item.id}><div><strong>{item.title}</strong><small>{formatDate(item.starts_at)} · {item.location}</small></div><div className="record-actions"><span className={`status-pill status-${item.status}`}>{item.status}</span>{item.status !== "published" && <button className="tiny-action" onClick={() => void setEventStatus(item.id, "published")}>Publish</button>}{item.status !== "archived" && <button className="tiny-action subdued" onClick={() => void setEventStatus(item.id, "archived")}>Archive</button>}</div></div>) : <div className="admin-empty">No events yet. Create a draft to get started.</div>}</div></section></div>}
         {!loading && tab === "competitions" && <div className="admin-content-grid"><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">SEASON STRUCTURE</span><h2>Group competitions.</h2></div></div><form className="inline-create" onSubmit={(event) => void createSeries(event)}><label htmlFor="series-title">New series</label><div><input id="series-title" value={seriesTitle} onChange={(event) => setSeriesTitle(event.target.value)} maxLength={120} required placeholder="e.g. VCKAIA Challenge Season 01" /><button className="button button-lime button-small"><Plus size={15} /> Create</button></div></form><div className="series-list">{series.length ? series.map((item) => <div className="series-record" key={item.id}><span className="series-badge"><Trophy size={16} /></span><span><strong>{item.title}</strong><small>{adminCompetitions.filter((comp) => comp.series_id === item.id).length} competitions · {item.status}</small></span><button className="tiny-action" onClick={() => void updateSeriesStatus(item.id, item.status === "active" ? "archived" : "active")}>{item.status === "active" ? "Archive" : "Reactivate"}</button></div>) : <div className="admin-empty">Create a series to group challenges and calculate season standings.</div>}</div></section><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">NEW CHALLENGE</span><h2>Open the challenge board.</h2></div></div><form className="form-stack admin-form" onSubmit={(event) => void createCompetition(event)}><label>Competition title<input value={compTitle} onChange={(event) => setCompTitle(event.target.value)} required maxLength={120} placeholder="Name this challenge" /></label><label>Description<textarea value={compDescription} onChange={(event) => setCompDescription(event.target.value)} required maxLength={500} rows={3} placeholder="What will teams do?" /></label><label>Competition series<select value={compSeriesId} onChange={(event) => setCompSeriesId(event.target.value)} required><option value="">Choose a series</option>{series.filter((item) => item.status === "active").map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}</select></label><button className="button button-lime" type="submit">Create draft competition <Plus size={15} /></button></form></section><section className="dashboard-panel panel-full"><div className="panel-title"><div><span className="eyebrow">CHALLENGE BOARD</span><h2>Publish and open registration.</h2></div></div><div className="admin-record-list">{adminCompetitions.length ? adminCompetitions.map((item) => <div className="admin-record" key={item.id}><div><strong>{item.title}</strong><small>{item.description}</small><small>{series.find((row) => row.id === item.series_id)?.title ?? "No series"}</small></div><div className="record-actions"><span className={`status-pill status-${item.status}`}>{item.status}</span><button className="tiny-action" onClick={() => void updateCompetition(item.id, { status: item.status === "published" ? "draft" : "published" })}>{item.status === "published" ? "Unpublish" : "Publish"}</button><button className={`tiny-action ${item.registration_open ? "subdued" : ""}`} disabled={item.status !== "published"} onClick={() => void updateCompetition(item.id, { registration_open: !item.registration_open })}>{item.registration_open ? "Close entries" : "Open entries"}</button></div></div>) : <div className="admin-empty">Create a series, then add a challenge.</div>}</div></section></div>}
         {!loading && tab === "registrations" && <div className="dashboard-grid"><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">INTER-SCHOOL ENTRIES</span><h2>Teams from every school.</h2></div><span className="count-pill">{registrations.length}</span></div><label className="filter-label">Filter by challenge<select value={registrationFilter} onChange={(event) => setRegistrationFilter(event.target.value)}><option value="">All competitions</option>{adminCompetitions.map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}</select></label><div className="registration-list">{filteredRegistrations.length ? filteredRegistrations.map((item) => <article className="registration-record" key={item.id}><div className="record-number">{item.team_name.slice(0, 1).toUpperCase()}</div><div><strong>{item.team_name}</strong><span>{item.school} · {adminCompetitions.find((comp) => comp.id === item.competition_id)?.title ?? "Competition"}</span><small>Captain: {item.captain_name} · <a href={`mailto:${item.captain_email}`}>{item.captain_email}</a>{item.captain_phone ? ` · ${item.captain_phone}` : ""}</small>{item.teammate_names.length > 0 && <small>Team: {item.teammate_names.join(", ")}</small>}</div></article>) : <div className="admin-empty">No team registrations yet.</div>}</div></section><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">COMPETITION RESULTS</span><h2>Enter the points.</h2></div></div><form className="form-stack admin-form" onSubmit={(event) => void saveResult(event)}><label>Registered team<select value={scoreEntry.registrationId} onChange={(event) => setScoreEntry({ ...scoreEntry, registrationId: event.target.value })} required><option value="">Choose a team</option>{registrations.map((item) => <option value={item.id} key={item.id}>{item.team_name} — {adminCompetitions.find((comp) => comp.id === item.competition_id)?.title ?? "Competition"}</option>)}</select></label><label>Score<input type="number" min="0" max="1000000" step="1" value={scoreEntry.score} onChange={(event) => setScoreEntry({ ...scoreEntry, score: event.target.value })} required placeholder="Points earned" /></label><button className="button button-lime">Save competition result <Check size={15} /></button></form><div className="admin-empty">Scores are grouped by competition series to show cumulative team standings.</div></section><section className="dashboard-panel panel-full"><div className="panel-title"><div><span className="eyebrow">RESULTS LEDGER</span><h2>Scores entered so far.</h2></div></div><div className="admin-record-list">{results.length ? results.map((item) => <div className="admin-record" key={item.id}><div><strong>{item.team?.team_name ?? "Team"} · {item.team?.school ?? "School"}</strong><small>{item.competition?.title ?? "Competition"} · {series.find((row) => row.id === item.competition?.series_id)?.title ?? "Series"}</small></div><b className="result-points">{item.score} PTS</b></div>) : <div className="admin-empty">Competition results will appear here after scoring.</div>}</div></section></div>}
-        {!loading && tab === "quizzes" && <div className="admin-content-grid"><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">{editingQuestionId ? "EDIT QUESTION" : "QUIZ EDITOR"}</span><h2>{editingQuestionId ? "Tune the question." : "Write a quick quiz."}</h2><p className="panel-description">Publish up to ten questions. Correct answers stay private on the server and scores are checked before saving. Add Singlish versions so students can switch languages.</p></div></div><form className="form-stack admin-form" onSubmit={(event) => void saveQuestion(event)}><label>Question<input value={questionPrompt} onChange={(event) => setQuestionPrompt(event.target.value)} minLength={5} maxLength={300} required placeholder="Write a clear AI or tech question" /></label><label>Question in Singlish <span className="optional-label">OPTIONAL · ROMANIZED SINHALA</span><input value={questionPromptSi} onChange={(event) => setQuestionPromptSi(event.target.value)} maxLength={300} placeholder="AI ekakata prompt ekak kiyanne mokakda?" /></label><label>Answer choices <span className="optional-label">ONE PER LINE · 2–5</span><textarea rows={5} value={questionChoices} onChange={(event) => setQuestionChoices(event.target.value)} required placeholder={"First answer\nSecond answer\nThird answer"} /></label><label>Answer choices in Singlish <span className="optional-label">OPTIONAL · SAME ORDER, ONE PER LINE</span><textarea rows={5} value={questionChoicesSi} onChange={(event) => setQuestionChoicesSi(event.target.value)} placeholder={"Palaweni uththaraya\nDeweni uththaraya\nThunweni uththaraya"} /></label><label>Correct answer<select value={questionCorrect} onChange={(event) => setQuestionCorrect(event.target.value)}>{parsedQuestionChoices.map((choice, index) => <option key={index} value={index}>{String.fromCharCode(65 + index)} · {choice}</option>)}</select></label><div className="form-row"><label>Question order<input type="number" min="0" max="1000" value={questionSequence} onChange={(event) => setQuestionSequence(event.target.value)} required /></label><label>Visibility<select value={questionStatus} onChange={(event) => setQuestionStatus(event.target.value as "draft" | "published")}><option value="draft">Draft</option><option value="published">Published</option></select></label></div><div className="review-actions"><button className="button button-lime" type="submit">{editingQuestionId ? "Save question" : "Add question"} <Plus size={14} /></button>{editingQuestionId && <button className="button button-outline" type="button" onClick={resetQuestionForm}>Cancel edit</button>}</div></form></section><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">QUESTION BANK</span><h2>{managedQuestions.length} questions.</h2></div></div><div className="admin-record-list">{managedQuestions.length ? managedQuestions.map((question) => <article className="question-record" key={question.id}><div className="review-meta"><span className={`status-pill status-${question.status}`}>{question.status}</span><span className="question-order">#{question.sequence}</span></div><h3>{question.prompt}</h3><p>Correct: {question.choices[question.correct_choice] ?? "Not set"}</p><div className="review-actions"><button className="tiny-action" onClick={() => editQuestion(question)}>Edit</button><button className="tiny-action" onClick={() => void updateQuestionStatus(question, question.status === "published" ? "draft" : "published")}>{question.status === "published" ? "Unpublish" : "Publish"}</button>{question.status !== "archived" && <button className="tiny-action subdued" onClick={() => void updateQuestionStatus(question, "archived")}>Archive</button>}</div></article>) : <div className="admin-empty">Add questions for students to answer. Draft questions won’t appear in the public quiz.</div>}</div></section></div>}
+        {!loading && tab === "quizzes" && <div className="admin-content-grid"><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">{editingQuestionId ? "EDIT QUESTION" : "QUIZ EDITOR"}</span><h2>{editingQuestionId ? "Tune the question." : "Write a quick quiz."}</h2><p className="panel-description">Publish up to ten questions. Correct answers stay private on the server and scores are checked before saving. Add Sinhala translations so students can switch question language.</p></div></div><form className="form-stack admin-form" onSubmit={(event) => void saveQuestion(event)}><label>Question<input value={questionPrompt} onChange={(event) => setQuestionPrompt(event.target.value)} minLength={5} maxLength={300} required placeholder="Write a clear AI or tech question" /></label><label>Question in Sinhala <span className="optional-label">OPTIONAL · SINHALA SCRIPT</span><input value={questionPromptSi} onChange={(event) => setQuestionPromptSi(event.target.value)} maxLength={300} placeholder="AI එකකට prompt එකක් කියන්නේ මොකක්ද?" /></label><label>Answer choices <span className="optional-label">ONE PER LINE · 2–5</span><textarea rows={5} value={questionChoices} onChange={(event) => setQuestionChoices(event.target.value)} required placeholder={"First answer\nSecond answer\nThird answer"} /></label><label>Answer choices in Sinhala <span className="optional-label">OPTIONAL · SAME ORDER, ONE PER LINE</span><textarea rows={5} value={questionChoicesSi} onChange={(event) => setQuestionChoicesSi(event.target.value)} placeholder={"පළමු පිළිතුර\nදෙවන පිළිතුර\nතුන්වන පිළිතුර"} /></label><label>Correct answer<select value={questionCorrect} onChange={(event) => setQuestionCorrect(event.target.value)}>{parsedQuestionChoices.map((choice, index) => <option key={index} value={index}>{String.fromCharCode(65 + index)} · {choice}</option>)}</select></label><div className="form-row"><label>Question order<input type="number" min="0" max="1000" value={questionSequence} onChange={(event) => setQuestionSequence(event.target.value)} required /></label><label>Visibility<select value={questionStatus} onChange={(event) => setQuestionStatus(event.target.value as "draft" | "published")}><option value="draft">Draft</option><option value="published">Published</option></select></label></div><div className="review-actions"><button className="button button-lime" type="submit">{editingQuestionId ? "Save question" : "Add question"} <Plus size={14} /></button>{editingQuestionId && <button className="button button-outline" type="button" onClick={resetQuestionForm}>Cancel edit</button>}</div></form></section><section className="dashboard-panel"><div className="panel-title"><div><span className="eyebrow">QUESTION BANK</span><h2>{managedQuestions.length} questions.</h2></div></div><div className="admin-record-list">{managedQuestions.length ? managedQuestions.map((question) => <article className="question-record" key={question.id}><div className="review-meta"><span className={`status-pill status-${question.status}`}>{question.status}</span><span className="question-order">#{question.sequence}</span></div><h3>{question.prompt}</h3><p>Correct: {question.choices[question.correct_choice] ?? "Not set"}</p><div className="review-actions"><button className="tiny-action" onClick={() => editQuestion(question)}>Edit</button><button className="tiny-action" onClick={() => void updateQuestionStatus(question, question.status === "published" ? "draft" : "published")}>{question.status === "published" ? "Unpublish" : "Publish"}</button>{question.status !== "archived" && <button className="tiny-action subdued" onClick={() => void updateQuestionStatus(question, "archived")}>Archive</button>}</div></article>) : <div className="admin-empty">Add questions for students to answer. Draft questions won’t appear in the public quiz.</div>}</div></section></div>}
         {!loading && tab === "content" && <div className="admin-content-grid">
           <section className="dashboard-panel">
             <div className="panel-title"><div><span className="eyebrow">{editingContentId ? "EDIT CONTENT" : "PUBLISHING DESK"}</span><h2>{editingContentId ? "Update the story." : "Share a useful signal."}</h2></div></div>

@@ -181,7 +181,10 @@ export async function signInWithGoogle(): Promise<"popup" | "redirect"> {
     await ensureMemberProfile(credential.user);
     return "popup";
   } catch (error) {
-    if (!(error instanceof FirebaseError) || error.code !== "auth/popup-blocked") throw error;
+    if (!(error instanceof FirebaseError) || ![
+      "auth/popup-blocked",
+      "auth/operation-not-supported-in-this-environment",
+    ].includes(error.code)) throw error;
     await signInWithRedirect(auth, provider);
     return "redirect";
   }
