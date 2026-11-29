@@ -414,6 +414,70 @@ h1, h2, h3, p { margin-top: 0; }
 .member-community-card .eyebrow { margin-bottom: 9px; display: block; }
 .member-community-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 7px; }
 .member-community-links a { min-height: 31px; padding: 0 9px; border: 1px solid var(--line); border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; color: #c3d0e0; font-size: 8px; }
+.member-ai-calendar, .member-ai-path { margin-top: 14px; }
+.ai-calendar-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(245px, .8fr); gap: 16px; }
+.ai-calendar-month { min-width: 0; padding: 14px; border: 1px solid rgba(185,210,235,.1); border-radius: 6px; background: rgba(2,7,13,.38); }
+.ai-calendar-controls { margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ai-calendar-controls > div:first-child { min-width: 0; display: grid; gap: 4px; }
+.ai-calendar-controls strong { color: #eef4fa; font-size: 13px; }
+.ai-calendar-controls span { color: var(--muted); font-size: 8px; }
+.ai-calendar-buttons { display: flex; align-items: center; gap: 5px; }
+.ai-calendar-buttons button { min-width: 30px; height: 30px; padding: 0 7px; border: 1px solid var(--line); border-radius: 4px; display: grid; place-items: center; color: #bdc9d8; background: #080d14; font-size: 8px; cursor: pointer; }
+.ai-calendar-buttons button:hover { color: var(--cyan); border-color: rgba(0,185,255,.32); }
+.ai-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ai-calendar-weekday { min-height: 25px; display: grid; place-items: center; color: #78889a; font: 7px var(--mono); }
+.ai-calendar-day { position: relative; min-width: 0; aspect-ratio: 1.15; border: 1px solid transparent; border-radius: 4px; display: grid; place-items: center; color: #d6e0ea; background: rgba(255,255,255,.018); font-size: 9px; cursor: pointer; }
+.ai-calendar-day:hover { border-color: rgba(0,185,255,.28); background: rgba(0,185,255,.06); }
+.ai-calendar-day.outside-month { color: #526071; background: transparent; }
+.ai-calendar-day.is-today { color: var(--cyan); border-color: rgba(0,185,255,.32); }
+.ai-calendar-day.is-selected { color: #06121a; border-color: var(--cyan); background: var(--cyan); font-weight: 800; }
+.ai-calendar-day > i { position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: #a4ffb2; }
+.ai-calendar-day.is-selected > i { background: #07131a; }
+.ai-calendar-legend { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 7px; }
+.ai-calendar-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.ai-calendar-legend i { width: 6px; height: 6px; border-radius: 50%; background: rgba(0,185,255,.65); }
+.ai-calendar-legend .event-dot { background: #a4ffb2; }
+.ai-calendar-detail { min-width: 0; padding: 15px; border: 1px solid rgba(185,210,235,.1); border-radius: 6px; display: flex; flex-direction: column; background: linear-gradient(145deg, rgba(12,26,34,.72), rgba(7,11,17,.92)); }
+.ai-calendar-detail > .eyebrow { margin-bottom: 12px; color: #b7c8d8; }
+.ai-calendar-detail-label { margin-bottom: 7px; display: flex; align-items: center; gap: 6px; color: var(--cyan); font: 7px var(--mono); letter-spacing: .08em; }
+.ai-calendar-empty { margin: 0 0 12px; color: var(--muted); font-size: 8px; }
+.ai-calendar-event { margin-bottom: 12px; padding: 10px; border-left: 2px solid #a4ffb2; display: grid; gap: 6px; background: rgba(164,255,178,.04); }
+.ai-calendar-event strong { color: #edf4f8; font-size: 9px; line-height: 1.5; }
+.ai-calendar-event span { color: var(--muted); font-size: 8px; }
+.ai-calendar-event a, .ai-study-suggestion > a { width: fit-content; display: inline-flex; align-items: center; gap: 5px; color: var(--cyan); font-size: 8px; font-weight: 700; }
+.ai-study-suggestion { margin-top: auto; padding: 12px 0 0; border-top: 1px solid var(--line); }
+.ai-study-suggestion h3 { margin: 4px 0 6px; color: #eef4fa; font-size: 13px; line-height: 1.4; }
+.ai-study-suggestion p { margin: 0 0 10px; color: #9eacbd; font-size: 8px; line-height: 1.7; }
+.member-ai-history { margin-top: 21px; padding: 17px 19px 19px; border: 1px solid var(--line); border-radius: 7px; background: linear-gradient(145deg, rgba(14,21,32,.58), rgba(7,11,17,.75)); }
+.member-ai-history .member-portal-panel-heading { margin-bottom: 10px; }
+.ai-history-timeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.ai-history-timeline article { min-width: 0; min-height: 152px; padding: 13px; border: 1px solid rgba(185,210,235,.1); border-radius: 5px; display: flex; flex-direction: column; background: rgba(2,7,13,.4); }
+.ai-history-year { width: fit-content; padding: 4px 7px; border: 1px solid rgba(0,185,255,.22); border-radius: 10px; color: var(--cyan); font: 8px var(--mono); }
+.ai-history-timeline h3 { margin: 11px 0 6px; color: #edf3fa; font-size: 10px; line-height: 1.5; }
+.ai-history-timeline p { margin: 0 0 12px; color: #95a4b4; font-size: 8px; line-height: 1.7; }
+.ai-history-timeline a { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #8dddf4; font-size: 7px; line-height: 1.5; }
+.ai-history-timeline a:hover { color: #d3f5ff; }
+.ai-history-timeline a svg { flex: 0 0 auto; }
+.ai-path-progress { margin: 0 0 12px; padding: 11px 13px; border: 1px solid rgba(185,210,235,.1); border-radius: 5px; background: rgba(2,7,13,.35); }
+.ai-path-progress > div:first-child { margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ai-path-progress > div:first-child span { color: #dfeaf4; font-size: 9px; font-weight: 700; }
+.ai-path-progress small { color: var(--muted); font-size: 7px; }
+.ai-path-progress-track { height: 5px; overflow: hidden; border-radius: 9px; background: rgba(185,210,235,.1); }
+.ai-path-progress-track > span { height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg, var(--blue), #a4ffb2); transition: width .25s ease; }
+.ai-learning-path { margin: 0; padding: 0; list-style: none; }
+.ai-learning-path li { position: relative; min-height: 76px; padding: 12px 0; display: grid; grid-template-columns: 35px minmax(0, 1fr) max-content 30px; align-items: center; gap: 10px; }
+.ai-learning-path li + li { border-top: 1px solid rgba(185,210,235,.08); }
+.ai-path-check { position: relative; z-index: 1; width: 30px; height: 30px; border: 1px solid rgba(0,185,255,.28); border-radius: 50%; display: grid; place-items: center; color: var(--cyan); background: #0a1119; font: 8px var(--mono); cursor: pointer; }
+.ai-path-check:hover { background: rgba(0,185,255,.1); }
+.ai-path-step-copy { min-width: 0; }
+.ai-path-step-copy > span { color: var(--muted); font: 7px var(--mono); }
+.ai-path-step-copy h3 { margin: 4px 0; color: #edf3fa; font-size: 11px; }
+.ai-path-step-copy p { margin: 0; color: #94a3b4; font-size: 8px; line-height: 1.6; }
+.ai-path-time { display: inline-flex; align-items: center; gap: 5px; color: #9eacbd; font-size: 7px; white-space: nowrap; }
+.ai-path-open { width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 4px; display: grid; place-items: center; color: #b4c2d2; }
+.ai-path-open:hover { color: var(--cyan); border-color: rgba(0,185,255,.3); }
+.ai-learning-path li.is-complete .ai-path-check { color: #05140c; border-color: #9cf2b2; background: #9cf2b2; }
+.ai-learning-path li.is-complete h3 { color: #b8c5c0; }
 .member-login-panel { max-width: 650px; }
 .member-login-panel h2 { font-size: 21px; }
 
@@ -448,6 +512,9 @@ h1, h2, h3, p { margin-top: 0; }
 .assistant-reply { margin: 11px 0; padding: 13px; display: flex; gap: 10px; border: 1px solid rgba(90,205,255,.2); border-radius: 5px; background: rgba(90,205,255,.04); }
 .assistant-reply svg { flex-shrink: 0; margin-top: 2px; color: var(--cyan); }
 .assistant-reply p { margin: 0; color: #c6d3c8; font-size: 10px; line-height: 1.8; white-space: pre-wrap; }
+.assistant-error { margin: 12px 0; padding: 12px 13px; border: 1px solid rgba(255,93,115,.32); border-radius: 5px; color: #ffc2ca; background: rgba(255,56,84,.07); }
+.assistant-error strong { font-size: 10px; }
+.assistant-error p { margin: 5px 0 0; color: #d8b8be; font-size: 9px; line-height: 1.7; }
 .assistant-form { display: flex; flex-direction: column; gap: 10px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .toast { position: fixed; z-index: 100; right: 20px; bottom: 20px; max-width: min(430px, calc(100vw - 32px)); padding: 12px 16px; border: 1px solid rgba(0,185,255,.28); border-radius: 6px; display: flex; align-items: center; gap: 10px; color: #e3ebe3; background: #101925; box-shadow: 0 15px 50px rgba(0,0,0,.35); font-size: 10px; line-height: 1.6; animation: rise-in .2s both ease-out; }
@@ -629,6 +696,13 @@ h1, h2, h3, p { margin-top: 0; }
   .member-tutorial-grid { gap: 7px; }
   .member-tutorial-grid article { padding: 11px; }
   .lesson-source { display: none; }
+  .ai-calendar-layout { grid-template-columns: minmax(0, 1.1fr) minmax(205px, .9fr); gap: 10px; }
+  .ai-calendar-month, .ai-calendar-detail { padding: 11px; }
+  .ai-calendar-grid { gap: 3px; }
+  .ai-history-timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ai-learning-path li { grid-template-columns: 32px minmax(0, 1fr) 28px; gap: 8px; }
+  .ai-path-time { grid-column: 2; grid-row: 2; }
+  .ai-path-open { grid-column: 3; grid-row: 1 / span 2; }
 }
 @media (max-width: 620px) {
   html { scroll-padding-top: 64px; }
@@ -677,6 +751,14 @@ h1, h2, h3, p { margin-top: 0; }
   .member-portal-stats article > strong { font-size: 20px; }
   .member-portal-stats article > small { font-size: 6px; }
   .member-portal-main-grid, .member-portal-bottom-grid { grid-template-columns: 1fr; gap: 10px; }
+  .ai-calendar-layout { grid-template-columns: 1fr; }
+  .ai-calendar-month { padding: 10px; }
+  .ai-calendar-controls strong { font-size: 11px; }
+  .ai-calendar-day { aspect-ratio: 1.25; }
+  .ai-calendar-detail { min-height: 180px; }
+  .member-ai-history { padding: 14px; }
+  .ai-history-timeline { grid-template-columns: 1fr; }
+  .ai-history-timeline article { min-height: 135px; }
   .member-tutorial-grid { grid-template-columns: 1fr; }
   .member-tutorial-grid article { min-height: 160px; }
   .member-portal-panel-heading h2 { font-size: 15px; }

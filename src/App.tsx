@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Bot, CalendarDays, Check,
-  ChevronDown, CircleUserRound, Command, Cpu, ExternalLink, GraduationCap,
-  LayoutDashboard, Menu, MessageCircle, Newspaper, Plus, Play, Shield, Sparkles, Trophy, Users, X, Zap,
+  ChevronDown, ChevronLeft, ChevronRight, CircleCheck, CircleUserRound, Clock3,
+  Command, Cpu, ExternalLink, GraduationCap, LayoutDashboard, Lightbulb, Menu,
+  MessageCircle, Newspaper, Plus, Play, Shield, Sparkles, Trophy, Users, X, Zap,
 } from "lucide-react";
 import {
   addRecord, askVckaiaAssistant, assignMemberRole,
@@ -122,7 +123,7 @@ const storyArticles = [
 
 const memberPortalCopy = {
   en: {
-    overview: "Overview", learning: "Learning library", quiz: "Quick quiz", events: "Events",
+    overview: "Overview", learning: "AI learning path", quiz: "Quick quiz", events: "AI calendar",
     competitions: "Competitions", projects: "Projects & gallery", aiStories: "AI stories",
     aiDesk: "AI desk", publicSite: "Public website", welcome: "Welcome",
     welcomeText: "Your space to learn, try new things, and see how you’re progressing with VCKAIA.",
@@ -138,9 +139,16 @@ const memberPortalCopy = {
     member: "Member", language: "PORTAL LANGUAGE", role: "ACCOUNT ROLE", space: "YOUR SPACE",
     pointsDetail: "VCKAIA QUIZ POINTS", quizzesDetail: "ROUNDS COMPLETED", rankDetail: "MEMBER STANDINGS",
     statsUnavailable: "Quiz stats are temporarily unavailable.",
+    calendarTitle: "Your AI learning calendar", calendarDescription: "Pick a day for a beginner-friendly idea, and see any VCKAIA events scheduled then.",
+    today: "Today", studyIdea: "STUDY IDEA", eventLabel: "VCKAIA EVENT", noEventsOnDay: "No VCKAIA events on this day.",
+    learningPath: "Your AI learning path", pathDescription: "Start with the basics and work toward a project of your own.",
+    progress: "steps completed", markComplete: "Mark complete", markedComplete: "Completed",
+    savedOnDevice: "Your learning progress is saved on this device.", openResource: "Open lesson",
+    historyTitle: "AI, from the first questions to today", historyDescription: "A few milestones that shaped the field—each linked to its original source.",
+    weekDays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
   },
   si: {
-    overview: "දළ විශ්ලේෂණය", learning: "ඉගෙනුම් පුස්තකාලය", quiz: "Quick quiz", events: "Events",
+    overview: "දළ විශ්ලේෂණය", learning: "AI ඉගෙනුම් මඟ", quiz: "Quick quiz", events: "AI Calendar",
     competitions: "තරඟ", projects: "Projects සහ gallery", aiStories: "AI ලිපි",
     aiDesk: "AI සහාය", publicSite: "Public website", welcome: "ආයුබෝවන්",
     welcomeText: "VCKAIA සමඟ ඉගෙනගන්න, අලුත් දේ අත්හදා බලන්න, සහ ඔබේ දියුණුව බලන්න මෙය ඔබේ ඉඩයි.",
@@ -156,6 +164,13 @@ const memberPortalCopy = {
     member: "සාමාජික", language: "භාෂාව", role: "ගිණුමේ තනතුර", space: "ඔබේ අවකාශය",
     pointsDetail: "VCKAIA Quiz ලකුණු", quizzesDetail: "අවසන් කළ Quiz", rankDetail: "සාමාජික Leaderboard",
     statsUnavailable: "Quiz දත්ත තාවකාලිකව ලබාගත නොහැක.",
+    calendarTitle: "ඔබේ AI ඉගෙනුම් Calendar", calendarDescription: "දවසක් තෝරා සරල AI අදහසක් බලන්න; එදිනට ඇති VCKAIA Events ද මෙහි පෙන්වයි.",
+    today: "අද", studyIdea: "අද ඉගෙනගමු", eventLabel: "VCKAIA Event", noEventsOnDay: "මෙදිනට VCKAIA Events නැහැ.",
+    learningPath: "ඔබේ AI ඉගෙනුම් මඟ", pathDescription: "මූලික කරුණුවලින් පටන්ගෙන ඔබේම Project එකක් හදන්න.",
+    progress: "පියවර සම්පූර්ණයි", markComplete: "සම්පූර්ණ කළ ලෙස සලකුණු කරන්න", markedComplete: "සම්පූර්ණයි",
+    savedOnDevice: "ඔබේ ඉගෙනුම් ප්‍රගතිය මෙම device එකේ සුරැකේ.", openResource: "පාඩම විවෘත කරන්න",
+    historyTitle: "AI හි මුල් ප්‍රශ්නවල සිට අද දක්වා", historyDescription: "AI ක්ෂේත්‍රය හැඩගැස්වූ වැදගත් සිදුවීම් කිහිපයක්—මුල් මූලාශ්‍ර සමඟ.",
+    weekDays: ["ඉරි", "සඳු", "අඟ", "බදා", "බ්‍රහ", "සිකු", "සෙන"],
   },
 } as const;
 
@@ -183,6 +198,116 @@ const memberTutorials = [
   },
 ];
 
+const weeklyAiStudyPlan = [
+  {
+    title: "Meet artificial intelligence",
+    titleSi: "කෘත්‍රිම බුද්ධිය හඳුනාගමු",
+    description: "Start with what AI is, where you already see it, and what it cannot do.",
+    descriptionSi: "AI කියන්නේ මොකක්ද, එය දකින්න ලැබෙන තැන්, සහ එයට කළ නොහැකි දේ හඳුනාගන්න.",
+    href: "https://www.elementsofai.com/",
+  },
+  {
+    title: "Teach a tiny model",
+    titleSi: "සරල Model එකක් පුහුණු කරමු",
+    description: "Use examples from your camera to train a simple image or sound classifier.",
+    descriptionSi: "Camera එකෙන් ගන්නා උදාහරණ භාවිතා කර සරල image හෝ sound classifier එකක් හදන්න.",
+    href: "https://teachablemachine.withgoogle.com/",
+  },
+  {
+    title: "Ask better questions",
+    titleSi: "හොඳ Prompt ලියමු",
+    description: "Give an AI a clear task, useful context, and a format for its answer.",
+    descriptionSi: "AI එකකට පැහැදිලි කාර්යයක්, අවශ්‍ය පසුබිම, සහ පිළිතුරේ ආකෘතිය ලබාදෙන්න.",
+    href: "https://github.com/microsoft/AI-For-Beginners",
+  },
+  {
+    title: "Learn from examples",
+    titleSi: "උදාහරණවලින් ඉගෙනගමු",
+    description: "Explore how training examples help a model find patterns.",
+    descriptionSi: "Training examples භාවිතයෙන් model එකක් රටා හඳුනාගන්නා ආකාරය බලන්න.",
+    href: "https://teachablemachine.withgoogle.com/",
+  },
+  {
+    title: "Use AI responsibly",
+    titleSi: "වගකීමෙන් AI භාවිතා කරමු",
+    description: "Check important answers and keep private information out of public AI tools.",
+    descriptionSi: "වැදගත් පිළිතුරු පරීක්ෂා කරන්න; පෞද්ගලික තොරතුරු public AI tools වෙත ලබා නොදෙන්න.",
+    href: "https://www.unesco.org/en/artificial-intelligence/recommendation-ethics",
+  },
+  {
+    title: "Make something small",
+    titleSi: "පොඩි Project එකක් හදමු",
+    description: "Build a tiny demo that helps with a real school or community task.",
+    descriptionSi: "පාසලේ හෝ ප්‍රජාවේ සැබෑ ගැටලුවකට උදව් වන කුඩා demo එකක් හදන්න.",
+    href: "https://teachablemachine.withgoogle.com/",
+  },
+  {
+    title: "Reflect and share",
+    titleSi: "ඉගෙනගත් දේ බෙදාගමු",
+    description: "Write down what worked, what surprised you, and what you want to try next.",
+    descriptionSi: "සාර්ථක වූ දේ, පුදුම වූ දේ, සහ ඊළඟට අත්හදා බලන දේ සටහන් කරන්න.",
+    href: "/showcase",
+  },
+];
+
+const aiLearningPath = [
+  { id: "ai-foundations", title: "AI foundations", titleSi: "AI මූලික කරුණු", detail: "Learn the key ideas with no coding required.", detailSi: "Coding අවශ්‍ය නැතිව වැදගත් අදහස් ඉගෙනගන්න.", source: "Elements of AI · Free course", href: "https://www.elementsofai.com/", time: "Start here" },
+  { id: "ai-experiments", title: "Hands-on experiments", titleSi: "අත්හදා බැලීම්", detail: "Train a model and see how examples change its predictions.", detailSi: "Model එකක් පුහුණු කර උදාහරණ වෙනස් කළ විට පිළිතුරු වෙනස් වන හැටි බලන්න.", source: "Google · Teachable Machine", href: "https://teachablemachine.withgoogle.com/", time: "No code" },
+  { id: "ai-prompts", title: "Generative AI & prompts", titleSi: "Generative AI සහ Prompts", detail: "Practice giving clear instructions and checking generated answers.", detailSi: "පැහැදිලි උපදෙස් ලියමින් AI පිළිතුරු පරීක්ෂා කරන්න.", source: "Microsoft · AI for Beginners", href: "https://github.com/microsoft/AI-For-Beginners", time: "Next step" },
+  { id: "ai-responsibility", title: "Safe and responsible AI", titleSi: "ආරක්ෂිත සහ වගකීම් සහගත AI", detail: "Explore privacy, fairness, and why people should review AI work.", detailSi: "Privacy, fairness, සහ AI වැඩ මිනිසුන් පරීක්ෂා කළ යුත්තේ ඇයිදැයි ඉගෙනගන්න.", source: "UNESCO · Ethics of AI", href: "https://www.unesco.org/en/artificial-intelligence/recommendation-ethics", time: "For everyone" },
+  { id: "ai-project", title: "Build a first project", titleSi: "පළමු Project එක හදන්න", detail: "Turn one small idea into a demo you can show your school.", detailSi: "ඔබේ පාසලට පෙන්විය හැකි කුඩා demo එකක් බවට අදහසක් හරවන්න.", source: "VCKAIA · Project gallery", href: "/showcase", time: "Make it yours" },
+];
+
+const aiHistoryMilestones = [
+  {
+    year: "1950",
+    title: "Can a machine think?",
+    titleSi: "යන්ත්‍රයකට සිතන්න පුළුවන්ද?",
+    detail: "Alan Turing's paper explored how we might test a machine's ability to show intelligent behaviour.",
+    detailSi: "Alan Turing ගේ ලිපියකින් යන්ත්‍රයක බුද්ධිමත් හැසිරීම පරීක්ෂා කරන්නේ කෙසේදැයි විමසුවා.",
+    source: "Turing · Computing Machinery and Intelligence",
+    href: "https://doi.org/10.1093/mind/LIX.236.433",
+  },
+  {
+    year: "1956",
+    title: "Artificial intelligence gets its name",
+    titleSi: "Artificial Intelligence නම ලැබෙයි",
+    detail: "The Dartmouth summer project helped establish AI as a field of research.",
+    detailSi: "Dartmouth ගිම්හාන පර්යේෂණ වැඩසටහන AI ක්ෂේත්‍රයක් ලෙස හැඩගැසීමට දායක වුණා.",
+    source: "Dartmouth · The research conference where AI began",
+    href: "https://home.dartmouth.edu/about/artificial-intelligence-ai-coined-dartmouth",
+  },
+  {
+    year: "1997",
+    title: "Deep Blue defeats a chess champion",
+    titleSi: "Deep Blue චෙස් ශූරයෙකු පරදවයි",
+    detail: "IBM's Deep Blue beat reigning world champion Garry Kasparov in a six-game match.",
+    detailSi: "IBM හි Deep Blue පරිගණකය තරග හයකින් ලෝක ශූර Garry Kasparov පරාජය කළා.",
+    source: "IBM · Deep Blue",
+    href: "https://www.ibm.com/history/deep-blue",
+  },
+  {
+    year: "2022",
+    title: "Generative AI reaches the public",
+    titleSi: "Generative AI හැමෝටම ළඟා වෙයි",
+    detail: "ChatGPT's public research preview made conversational generative AI widely accessible.",
+    detailSi: "ChatGPT public research preview එකෙන් සංවාදමය generative AI බොහෝ දෙනෙකුට භාවිතා කළ හැකි වුණා.",
+    source: "OpenAI · Introducing ChatGPT",
+    href: "https://openai.com/index/chatgpt/",
+  },
+];
+
+function localDateKey(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function formatMonth(date: Date, language: "en" | "si") {
+  return date.toLocaleDateString(language === "si" ? "si-LK" : "en", { month: "long", year: "numeric" });
+}
+
 function formatDate(value: string) {
   const date = new Date(value);
   return Number.isNaN(date.valueOf()) ? "Date to be announced" : date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -204,6 +329,23 @@ function authErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : "An unexpected sign-in error occurred. Please try again.";
 }
 
+function assistantErrorMessage(error: unknown) {
+  const code = error instanceof Error && "code" in error ? String(error.code) : "";
+  if (code === "functions/not-found" || code === "functions/unavailable") {
+    return "The AI Desk service is not online yet. The site owner needs to deploy the vckaiaAssistant Cloud Function.";
+  }
+  if (code === "functions/failed-precondition") {
+    return "The AI Desk is not configured yet. The site owner needs to add the server-side Gemini API key.";
+  }
+  if (code === "functions/unauthenticated") return "Your sign-in expired. Sign in again, then retry your question.";
+  if (code === "functions/permission-denied") return "Your member account could not access the AI Desk. Check your member profile and try again.";
+  if (code === "functions/resource-exhausted") return "You have reached the AI Desk's hourly limit. Please try again later.";
+  if (code === "functions/internal" || code === "internal") {
+    return "The AI Desk hit a server error. The site owner should check the vckaiaAssistant Cloud Function logs and confirm its Gemini API key is configured.";
+  }
+  return error instanceof Error ? error.message : "The AI Desk could not respond. Please try again later.";
+}
+
 function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [authLoading, setAuthLoading] = useState(isFirebaseConfigured);
@@ -214,6 +356,12 @@ function App() {
   const [quizLanguage, setQuizLanguage] = useState<"en" | "si">(() => window.localStorage.getItem("vckaia-quiz-language") === "si" ? "si" : "en");
   const [portalLanguage, setPortalLanguage] = useState<"en" | "si">(() => window.localStorage.getItem("vckaia-portal-language") === "si" ? "si" : "en");
   const [tutorialVideoPlaying, setTutorialVideoPlaying] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() => localDateKey(new Date()));
+  const [completedLearningSteps, setCompletedLearningSteps] = useState<string[]>(() => (window.localStorage.getItem("vckaia-learning-path-done") ?? "").split(",").filter(Boolean));
   const [featureErrors, setFeatureErrors] = useState<string[]>([]);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -254,6 +402,19 @@ function App() {
   const memberRank = memberStats
     ? leaderboard.findIndex((entry) => entry.display_name === memberStats.display_name && entry.total_score === memberStats.total_score) + 1
     : 0;
+  const calendarStart = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
+  calendarStart.setDate(calendarStart.getDate() - calendarStart.getDay());
+  const calendarDays = Array.from({ length: 42 }, (_, index) => {
+    const day = new Date(calendarStart);
+    day.setDate(calendarStart.getDate() + index);
+    return day;
+  });
+  const selectedDate = new Date(`${selectedCalendarDate}T00:00:00`);
+  const selectedDateEvents = events.filter((event) => {
+    const eventDate = new Date(event.starts_at);
+    return !Number.isNaN(eventDate.valueOf()) && localDateKey(eventDate) === selectedCalendarDate;
+  });
+  const selectedStudyPlan = weeklyAiStudyPlan[selectedDate.getDay()];
 
   useEffect(() => {
     if (!accountMenuOpen) return;
@@ -280,6 +441,10 @@ function App() {
   useEffect(() => {
     window.localStorage.setItem("vckaia-portal-language", portalLanguage);
   }, [portalLanguage]);
+
+  useEffect(() => {
+    window.localStorage.setItem("vckaia-learning-path-done", completedLearningSteps.join(","));
+  }, [completedLearningSteps]);
 
   const notify = useCallback((message: string, tone: Toast["tone"] = "success") => {
     setToast({ message, tone });
@@ -665,9 +830,9 @@ function App() {
                 <div className="member-portal-nav-label">{copy.space}</div>
                 <nav aria-label="Member portal">
                   <a className="active" href="#portal-overview"><LayoutDashboard size={17} />{copy.overview}</a>
-                  <a href="#portal-learning"><BookOpen size={17} />{copy.learning}</a>
+                  <a href="#portal-ai-path"><BookOpen size={17} />{copy.learning}</a>
                   <a href={pagePath("quiz")}><Zap size={17} />{copy.quiz}</a>
-                  <a href={pagePath("events")}><CalendarDays size={17} />{copy.events}</a>
+                  <a href="#portal-calendar"><CalendarDays size={17} />{copy.events}</a>
                   <a href={pagePath("competitions")}><Trophy size={17} />{copy.competitions}</a>
                   <a href={pagePath("showcase")}><Users size={17} />{copy.projects}</a>
                   <a href={pagePath("ai-stories")}><Newspaper size={17} />{copy.aiStories}</a>
@@ -715,6 +880,111 @@ function App() {
                     <a className="member-portal-text-link" href={pagePath("events")}>{copy.browseEvents}<ArrowRight size={15} /></a>
                   </section>
                 </div>
+                <section className="member-portal-panel member-ai-calendar" id="portal-calendar">
+                  <div className="member-portal-panel-heading">
+                    <div><span className="eyebrow">VCKAIA / PLAN YOUR NEXT STEP</span><h2>{copy.calendarTitle}</h2><p>{copy.calendarDescription}</p></div>
+                    <CalendarDays size={20} />
+                  </div>
+                  <div className="ai-calendar-layout">
+                    <div className="ai-calendar-month">
+                      <div className="ai-calendar-controls">
+                        <div><strong>{formatMonth(calendarMonth, portalLanguage)}</strong><span>{portalLanguage === "si" ? "ඔබේ AI learning schedule" : "Your AI learning schedule"}</span></div>
+                        <div className="ai-calendar-buttons">
+                          <button type="button" aria-label="Previous month" onClick={() => {
+                            const month = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1);
+                            setCalendarMonth(month);
+                            setSelectedCalendarDate(localDateKey(month));
+                          }}><ChevronLeft size={16} /></button>
+                          <button type="button" onClick={() => {
+                            const today = new Date();
+                            setCalendarMonth(new Date(today.getFullYear(), today.getMonth(), 1));
+                            setSelectedCalendarDate(localDateKey(today));
+                          }}>{copy.today}</button>
+                          <button type="button" aria-label="Next month" onClick={() => {
+                            const month = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1);
+                            setCalendarMonth(month);
+                            setSelectedCalendarDate(localDateKey(month));
+                          }}><ChevronRight size={16} /></button>
+                        </div>
+                      </div>
+                      <div className="ai-calendar-grid" role="grid" aria-label={copy.calendarTitle}>
+                        {copy.weekDays.map((day) => <span className="ai-calendar-weekday" role="columnheader" key={day}>{day}</span>)}
+                        {calendarDays.map((day) => {
+                          const dateKey = localDateKey(day);
+                          const hasEvent = events.some((event) => {
+                            const eventDate = new Date(event.starts_at);
+                            return !Number.isNaN(eventDate.valueOf()) && localDateKey(eventDate) === dateKey;
+                          });
+                          const isToday = dateKey === localDateKey(new Date());
+                          const isSelected = dateKey === selectedCalendarDate;
+                          return <button
+                            type="button"
+                            role="gridcell"
+                            aria-label={day.toLocaleDateString(portalLanguage === "si" ? "si-LK" : "en", { dateStyle: "full" })}
+                            aria-pressed={isSelected}
+                            key={dateKey}
+                            className={`ai-calendar-day${day.getMonth() !== calendarMonth.getMonth() ? " outside-month" : ""}${isToday ? " is-today" : ""}${isSelected ? " is-selected" : ""}${hasEvent ? " has-event" : ""}`}
+                            onClick={() => setSelectedCalendarDate(dateKey)}
+                          ><span>{day.getDate()}</span>{hasEvent && <i aria-hidden="true" />}</button>;
+                        })}
+                      </div>
+                      <div className="ai-calendar-legend"><span><i className="study-dot" />{portalLanguage === "si" ? "දිනපතා AI අදහස" : "Daily AI idea"}</span><span><i className="event-dot" />{portalLanguage === "si" ? "VCKAIA Event" : "VCKAIA event"}</span></div>
+                    </div>
+                    <aside className="ai-calendar-detail">
+                      <span className="eyebrow">{selectedDate.toLocaleDateString(portalLanguage === "si" ? "si-LK" : "en", { weekday: "long", month: "short", day: "numeric" })}</span>
+                      {selectedDateEvents.length > 0 ? <>
+                        <span className="ai-calendar-detail-label"><CalendarDays size={13} />{copy.eventLabel}</span>
+                        {selectedDateEvents.map((event) => <article className="ai-calendar-event" key={event.id}>
+                          <strong>{event.title}</strong><span>{event.location}</span><a href={pagePath("events")}>{copy.browseEvents}<ArrowRight size={13} /></a>
+                        </article>)}
+                      </> : <p className="ai-calendar-empty">{copy.noEventsOnDay}</p>}
+                      <div className="ai-study-suggestion">
+                        <span className="ai-calendar-detail-label"><Lightbulb size={13} />{copy.studyIdea}</span>
+                        <h3>{portalLanguage === "si" ? selectedStudyPlan.titleSi : selectedStudyPlan.title}</h3>
+                        <p>{portalLanguage === "si" ? selectedStudyPlan.descriptionSi : selectedStudyPlan.description}</p>
+                        <a href={selectedStudyPlan.href.startsWith("/") ? pagePath(selectedStudyPlan.href.slice(1)) : selectedStudyPlan.href} target={selectedStudyPlan.href.startsWith("/") ? undefined : "_blank"} rel={selectedStudyPlan.href.startsWith("/") ? undefined : "noopener noreferrer"}>
+                          {copy.openResource}<ArrowUpRight size={13} />
+                        </a>
+                      </div>
+                    </aside>
+                  </div>
+                </section>
+                <section className="member-ai-history">
+                  <div className="member-portal-panel-heading">
+                    <div><span className="eyebrow">A SHORT HISTORY OF AI</span><h2>{copy.historyTitle}</h2><p>{copy.historyDescription}</p></div>
+                    <Cpu size={20} />
+                  </div>
+                  <div className="ai-history-timeline">
+                    {aiHistoryMilestones.map((milestone) => <article key={milestone.year}>
+                      <span className="ai-history-year">{milestone.year}</span>
+                      <div><h3>{portalLanguage === "si" ? milestone.titleSi : milestone.title}</h3><p>{portalLanguage === "si" ? milestone.detailSi : milestone.detail}</p></div>
+                      <a href={milestone.href} target="_blank" rel="noopener noreferrer" aria-label={`${copy.openResource}: ${milestone.source}`}><span>{milestone.source}</span><ExternalLink size={13} /></a>
+                    </article>)}
+                  </div>
+                </section>
+                <section className="member-portal-panel member-ai-path" id="portal-ai-path">
+                  <div className="member-portal-panel-heading">
+                    <div><span className="eyebrow">VCKAIA / FROM CURIOUS TO CREATOR</span><h2>{copy.learningPath}</h2><p>{copy.pathDescription}</p></div>
+                    <GraduationCap size={21} />
+                  </div>
+                  <div className="ai-path-progress">
+                    <div><span>{completedLearningSteps.length} / {aiLearningPath.length} {copy.progress}</span><small>{copy.savedOnDevice}</small></div>
+                    <div className="ai-path-progress-track" role="progressbar" aria-label={copy.learningPath} aria-valuenow={completedLearningSteps.length} aria-valuemin={0} aria-valuemax={aiLearningPath.length}><span style={{ width: `${completedLearningSteps.length / aiLearningPath.length * 100}%` }} /></div>
+                  </div>
+                  <ol className="ai-learning-path">
+                    {aiLearningPath.map((step, index) => {
+                      const completed = completedLearningSteps.includes(step.id);
+                      return <li className={completed ? "is-complete" : ""} key={step.id}>
+                        <button className="ai-path-check" type="button" aria-label={`${completed ? copy.markedComplete : copy.markComplete}: ${portalLanguage === "si" ? step.titleSi : step.title}`} aria-pressed={completed} onClick={() => setCompletedLearningSteps((current) => completed ? current.filter((id) => id !== step.id) : [...current, step.id])}>
+                          {completed ? <CircleCheck size={19} /> : <span>{String(index + 1).padStart(2, "0")}</span>}
+                        </button>
+                        <div className="ai-path-step-copy"><span>{step.source}</span><h3>{portalLanguage === "si" ? step.titleSi : step.title}</h3><p>{portalLanguage === "si" ? step.detailSi : step.detail}</p></div>
+                        <span className="ai-path-time"><Clock3 size={12} />{step.time}</span>
+                        <a className="ai-path-open" href={step.href.startsWith("/") ? pagePath(step.href.slice(1)) : step.href} target={step.href.startsWith("/") ? undefined : "_blank"} rel={step.href.startsWith("/") ? undefined : "noopener noreferrer"} aria-label={`${copy.openResource}: ${portalLanguage === "si" ? step.titleSi : step.title}`}><ArrowUpRight size={16} /></a>
+                      </li>;
+                    })}
+                  </ol>
+                </section>
                 <section className="member-portal-panel member-learning-panel" id="portal-learning">
                   <div className="member-portal-panel-heading"><div><span className="eyebrow">{copy.learningLibrary}</span><h2>{copy.community}</h2><p>{copy.learningText}</p></div><BookOpen size={20} /></div>
                   <div className="member-tutorial-grid">{memberTutorials.map((tutorial) => <article key={tutorial.href}>
@@ -1001,17 +1271,19 @@ function SubmissionModal({ profile, onAuth, onClose, notify }: { profile: Profil
 function AssistantModal({ profile, onAuth, onClose, notify }: { profile: Profile | null; onAuth: () => void; onClose: () => void; notify: (message: string, tone?: Toast["tone"]) => void }) {
   const [question, setQuestion] = useState("");
   const [reply, setReply] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const ask = async (event: FormEvent) => {
     event.preventDefault();
     if (!profile || !isFirebaseConfigured) { notify("Sign in as a member to use the AI desk.", "error"); onClose(); onAuth(); return; }
     setBusy(true);
     setReply("");
+    setErrorMessage("");
     try {
       const data = await askVckaiaAssistant(question.trim());
       setReply(data.answer);
     } catch (error) {
-      notify(`The AI desk is unavailable: ${error instanceof Error ? error.message : "Unknown Firebase error"}`, "error");
+      setErrorMessage(assistantErrorMessage(error));
     } finally { setBusy(false); }
   };
   return <ModalFrame onClose={onClose} label="VCKAIA AI desk">
@@ -1019,6 +1291,7 @@ function AssistantModal({ profile, onAuth, onClose, notify }: { profile: Profile
     {!profile && <ConfigHint text="Sign in to use the AI desk. The Gemini key is held server-side and never sent to your browser." />}
     {!isFirebaseConfigured && <ConfigHint text="The AI assistant needs Firebase Cloud Functions and a server-side GEMINI_API_KEY before it can reply." />}
     {reply && <div className="assistant-reply"><Bot size={17} /><p>{reply}</p></div>}
+    {errorMessage && <div className="assistant-error" role="alert"><strong>Couldn’t get a reply</strong><p>{errorMessage}</p></div>}
     <form className="assistant-form" onSubmit={(event) => void ask(event)}><label className="visually-hidden" htmlFor="assistant-question">Your question</label><textarea id="assistant-question" rows={3} maxLength={1200} required value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="How can I get started with a small AI project?" disabled={!profile || !isFirebaseConfigured} /><button className="button button-lime full-width" disabled={busy || !profile || !isFirebaseConfigured}>{busy ? "Thinking…" : "Ask the VCKAIA desk"} <ArrowRight size={15} /></button></form>
   </ModalFrame>;
 }
